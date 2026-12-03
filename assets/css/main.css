@@ -125,6 +125,20 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline
 }
 .stars-small { top: 1.5rem; right: 0.75rem; width: 92px; height: auto; }
 
+/* Profils de chercheur */
+.profiles { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.1rem 0 0; padding: 0; }
+.profiles li { margin: 0; }
+.profiles a {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.78rem;
+  text-decoration: none;
+  color: var(--ice);
+  border: 1px solid var(--night-2);
+  border-radius: 999px;
+}
+.profiles a:hover { color: #fff; border-color: var(--ice); }
+
 /* ---------- Main column ---------- */
 
 .main {
@@ -280,6 +294,25 @@ figcaption strong { color: var(--ink); }
 
 .research-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-family: var(--sans); font-size: 0.9rem; margin: 0 0 2rem; }
 
+/* ---------- Home: selected work ---------- */
+
+.selected-work { margin: 0 0 2.5rem; }
+.selected-work h2 { margin-top: 0; }
+.work-grid {
+  list-style: none; padding: 0; margin: 0 0 0.75rem;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem;
+}
+.work-grid li { margin: 0; }
+.work-grid a { display: block; text-decoration: none; color: var(--ink); }
+.work-grid img {
+  display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.work-title { display: block; margin-top: 0.6rem; font-size: 0.9rem; font-weight: 500; line-height: 1.4; }
+.work-grid a:hover .work-title { color: var(--link); text-decoration: underline; text-underline-offset: 0.18em; }
+.work-venue { display: block; margin-top: 0.2rem; font-size: 0.8rem; color: var(--muted); }
+
 /* ---------- References (thesis) ---------- */
 
 .references { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }
@@ -343,5 +376,12 @@ figcaption strong { color: var(--ink); }
   h2 { font-size: 1.3rem; }
   .lede { font-size: 1.15rem; }
   .stats { gap: 1.5rem; }
+  /* sur mobile : liste compacte, vignette à gauche */
+  .work-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .work-grid li { display: grid; grid-template-columns: 112px 1fr; column-gap: 0.9rem; align-items: start; }
+  .work-grid a { display: contents; }
+  .work-grid img { grid-row: 1 / span 2; }
+  .work-title { margin-top: 0; }
+  .profiles { grid-column: 1 / -1; margin-top: 0.7rem; }
   .stats dd { font-size: 1.6rem; }
 }
