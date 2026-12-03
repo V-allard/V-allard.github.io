@@ -1,10 +1,31 @@
 title: "Valentin Allard"
-description: "Ma page personnelle"
+description: "Valentin Allard, assistant professor of physics at Yonsei University (Seoul). Theoretical nuclear astrophysics: neutron stars, nuclear superfluidity and gapless superfluidity."
+url: "https://v-allard.github.io"
+lang: en
+author: Valentin Allard
+logo: /assets/images/PhotoCV.webp
 markdown: kramdown
 
-remote_theme: pages-themes/cayman@v0.2.0
 plugins:
-  - jekyll-remote-theme
+  - jekyll-seo-tag
+
+# Menu principal : ajouter / retirer une page ici, elle apparaîtra dans toutes les pages
+nav:
+  - title: Home
+    url: /
+  - title: Thesis
+    url: /thesis/
+  - title: CV
+    url: /cv/
+  - title: Publications
+    url: /publications/
+  - title: Teaching
+    url: /teaching/
+  - title: Talks
+    url: /talks/
+  - title: Graphics
+    url: /graphics/
 
 exclude:
   - pages/backup
+  - README.md
