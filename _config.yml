@@ -4,6 +4,13 @@ url: "https://v-allard.github.io"
 lang: en
 author: Valentin Allard
 logo: /assets/images/PhotoCV.webp
+social:
+  name: Valentin Allard
+  links:
+    - https://orcid.org/0000-0001-8960-1803
+    - https://scholar.google.com/citations?user=_PfhxvgAAAAJ
+    - https://arxiv.org/search/nucl-th?searchtype=author&query=Allard,+V
+
 markdown: kramdown
 
 plugins:
