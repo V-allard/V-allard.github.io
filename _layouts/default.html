@@ -1,23 +1,43 @@
 <!DOCTYPE html>
-<html lang="{{ site.lang | default: 'en' }}">
+<html lang="{{ page.lang | default: site.lang | default: 'en' }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   {% seo %}
+  <meta name="theme-color" content="#0b1230">
+  {% if page.url == '/' or page.url == '/ko/' %}
+  <link rel="alternate" hreflang="en" href="{{ site.url }}/">
+  <link rel="alternate" hreflang="ko" href="{{ site.url }}/ko/">
+  <link rel="alternate" hreflang="x-default" href="{{ site.url }}/">
+  {% endif %}
   <link rel="icon" href="/assets/favicon.svg?v={{ site.time | date: '%s' }}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..600&display=swap" rel="stylesheet">
+  <!-- Lexend pour le latin, Noto Sans KR pour le coréen (chargée seulement si des caractères coréens s'affichent) -->
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..600&family=Noto+Sans+KR:wght@300..600&display=swap" rel="stylesheet">
   <!-- ?v= change à chaque publication : le navigateur recharge toujours la bonne version du style -->
   <link rel="stylesheet" href="/assets/css/main.css?v={{ site.time | date: '%s' }}">
 </head>
 
 <body>
-  <a class="skip-link" href="#content">Skip to content</a>
+  <a class="skip-link" href="#content">{% if page.lang == 'ko' %}본문으로 건너뛰기{% else %}Skip to content{% endif %}</a>
 
   <aside class="sidebar">
     {% include sidebar-stars.html %}
-    <img class="portrait" src="/assets/images/PhotoCV.webp" alt="Portrait of Valentin Allard" width="239" height="287">
+    <img class="portrait" src="/assets/images/PhotoCV.webp" alt="{% if page.lang == 'ko' %}발렌틴 알라드 사진{% else %}Portrait of Valentin Allard{% endif %}" width="239" height="287">
+    {% if page.lang == 'ko' %}
+    <div class="identity">
+      <p class="name">발렌틴 알라드</p>
+      <p class="name-ko" lang="en">Valentin Allard</p>
+      <p class="role">조교수</p>
+      <p class="affiliation"><a href="https://www.yonsei.ac.kr/sc/index.do">연세대학교</a> 물리학과</p>
+    </div>
+    <ul class="contact">
+      <li><span class="label">이메일</span><a href="mailto:valentin.allard@yonsei.ac.kr">valentin.allard[at]yonsei.ac.kr</a></li>
+      <li class="hide-mobile"><span class="label">연구실</span>과학관 327A호<br>서울특별시 서대문구 연세로 50<br>(우편번호 03722)</li>
+      <li class="hide-mobile"><span class="label">전화</span>010-3602-2404</li>
+    </ul>
+    {% else %}
     <div class="identity">
       <p class="name">Valentin Allard</p>
       <p class="name-ko" lang="ko">발렌틴 알라드</p>
@@ -29,6 +49,7 @@
       <li class="hide-mobile"><span class="label">Office</span>Science Hall 327A<br>50 Yonsei-ro, Seodaemun-gu<br>Seoul 03722, Korea</li>
       <li class="hide-mobile"><span class="label">Phone</span>+82 10-3602-2404</li>
     </ul>
+    {% endif %}
     <ul class="profiles" aria-label="Research profiles">
       <li><a href="https://orcid.org/0000-0001-8960-1803">ORCID</a></li>
       <li><a href="https://scholar.google.com/citations?user=_PfhxvgAAAAJ">Google Scholar</a></li>
@@ -39,8 +60,17 @@
   <div class="main">
     <nav class="navbar" aria-label="Main">
       {% for item in site.nav %}
-        <a href="{{ item.url }}"{% if page.url == item.url %} class="active" aria-current="page"{% endif %}>{{ item.title }}</a>
+        {% if page.url == item.url or page.url == '/ko/' and item.url == '/' %}
+        <a href="{% if page.lang == 'ko' and item.url == '/' %}/ko/{% else %}{{ item.url }}{% endif %}" class="active" aria-current="page">{% if page.lang == 'ko' and item.url == '/' %}홈{% else %}{{ item.title }}{% endif %}</a>
+        {% else %}
+        <a href="{{ item.url }}">{{ item.title }}</a>
+        {% endif %}
       {% endfor %}
+      {% if page.lang == 'ko' %}
+        <a class="lang-switch" href="/" hreflang="en" lang="en">English</a>
+      {% else %}
+        <a class="lang-switch" href="/ko/" hreflang="ko" lang="ko">한국어</a>
+      {% endif %}
     </nav>
 
     <main id="content" class="content">
@@ -48,7 +78,11 @@
     </main>
 
     <footer class="footer">
+      {% if page.lang == 'ko' %}
+      <p>발렌틴 알라드 · 연세대학교 물리학과 · 서울특별시 서대문구 연세로 50 과학관 327A호 (03722)</p>
+      {% else %}
       <p>Valentin Allard · Department of Physics, Yonsei University · Science Hall 327A, 50 Yonsei-ro, Seodaemun-gu, Seoul 03722</p>
+      {% endif %}
       <p><a href="mailto:valentin.allard@yonsei.ac.kr">valentin.allard[at]yonsei.ac.kr</a> · &copy; {{ site.time | date: '%Y' }}</p>
     </footer>
   </div>

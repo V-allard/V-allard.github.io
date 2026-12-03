@@ -11,6 +11,16 @@ social:
     - https://scholar.google.com/citations?user=_PfhxvgAAAAJ
     - https://arxiv.org/search/nucl-th?searchtype=author&query=Allard,+V
 
+twitter:
+  card: summary_large_image
+
+# Image d'aperçu par défaut quand un lien du site est partagé
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /assets/images/og-card.png
+
 markdown: kramdown
 
 plugins:
