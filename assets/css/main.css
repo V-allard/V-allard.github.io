@@ -5,23 +5,25 @@
    ========================================================== */
 
 :root {
-  --night: #12203b;        /* sidebar background */
-  --night-2: #1b2d4f;      /* sidebar accents */
-  --ice: #8fd8f5;          /* accent on dark */
+  --night: #0b1230;        /* sidebar background */
+  --night-2: #1d2654;      /* sidebar accents */
+  --ice: #a9b1fb;          /* accent on dark */
   --ink: #1d2433;          /* body text */
   --muted: #5d6677;        /* secondary text */
   --paper: #fbfaf7;        /* page background */
   --card: #ffffff;
   --rule: #e6e2d9;         /* hairlines */
-  --link: #1c5bb8;         /* links on paper */
-  --link-hover: #0f3d82;
-  --tag-bg: #eaf3fb;
+  --link: #3d49b8;         /* links on paper */
+  --link-hover: #2a3490;
+  --tag-bg: #eceefe;
 
   --serif: "Lexend", "Lexend Variable", -apple-system, "Segoe UI", Roboto, sans-serif;
   --sans: var(--serif);  /* une seule famille : Lexend */
 
   --measure: 40rem;        /* ~70 characters per line */
   --sidebar: 290px;
+  --star: #4b57c8;        /* étoiles décoratives de la barre latérale */
+  --star-line: #323d9e;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -61,7 +63,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline
   overflow-y: auto;
   padding: 3rem 1.75rem 2rem;
   background: var(--night);
-  color: #dfe7f3;
+  color: #e1e4f7;
   font-family: var(--sans);
   font-size: 0.875rem;
   line-height: 1.5;
@@ -87,8 +89,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline
 }
 .name-ko { color: var(--ice); font-size: 0.95rem; margin-top: 0.15rem !important; }
 .role { margin-top: 1rem !important; color: #fff; font-weight: 500; }
-.affiliation { color: #c3cee0; }
-.sidebar a { color: #fff; text-decoration-color: rgba(143, 216, 245, 0.6); }
+.affiliation { color: #c2c7ea; }
+.sidebar a { color: #fff; text-decoration-color: rgba(169, 177, 251, 0.6); }
 .sidebar a:hover { color: var(--ice); }
 
 .contact {
@@ -97,7 +99,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline
   padding: 1.25rem 0 0;
   border-top: 1px solid var(--night-2);
 }
-.contact li { margin: 0 0 0.9rem; color: #c3cee0; }
+.contact li { margin: 0 0 0.9rem; color: #c2c7ea; }
 .contact .label {
   display: block;
   font-size: 0.7rem;
@@ -107,6 +109,22 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline
   margin-bottom: 0.1rem;
 }
 .contact a { word-break: break-all; }
+
+/* Étoiles décoratives : derrière le texte, sans interaction */
+.sidebar { isolation: isolate; }
+.sidebar > *:not(.stars) { position: relative; z-index: 1; }
+.stars { position: absolute; z-index: 0; pointer-events: none; }
+.sidebar { display: flex; flex-direction: column; }
+/* la grande étoile occupe la place restante en bas et rétrécit si l'écran est bas : jamais sous le texte */
+.stars-big {
+  position: static;
+  order: 99;                      /* toujours en dernier, en bas */
+  flex: 0 1 320px;
+  min-height: 0;
+  margin: auto -1.75rem -2rem;   /* colle aux bords gauche et bas */
+  width: calc(100% + 3.5rem);
+}
+.stars-small { top: 1.5rem; right: 0.75rem; width: 92px; height: auto; }
 
 /* ---------- Main column ---------- */
 
@@ -303,6 +321,9 @@ figcaption strong { color: var(--ink); }
   .contact li { margin: 0; }
   .contact .label { display: inline; margin-right: 0.5rem; }
   .hide-mobile { display: none; }
+  .sidebar { position: relative; overflow: hidden; }
+  .stars-big { display: none; }
+  .stars-small { top: 0.6rem; right: 0.4rem; width: 64px; }
 
   .main { padding: 0 1.25rem; }
 
