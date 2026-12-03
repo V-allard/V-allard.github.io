@@ -23,7 +23,6 @@
   --measure: 40rem;        /* ~70 characters per line */
   --sidebar: 290px;
   --star: #4b57c8;        /* étoiles décoratives de la barre latérale */
-  --star-line: #323d9e;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
