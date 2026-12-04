@@ -1,0 +1,37 @@
+---
+layout: default
+title: Interactive entrainment matrix
+permalink: /explore/
+description: "Interactive plot of the neutron–proton entrainment matrix in neutron-star cores, from Chamel & Allard, Phys. Rev. C 100, 065801 (2019)."
+---
+
+<h1>Entrainment in neutron-star cores</h1>
+
+<p>In the outer core of a neutron star, superfluid neutrons and superconducting protons are coupled: the flow of one drags the other along. This <strong>entrainment</strong> is described by a symmetric matrix ρ<sub>qq′</sub> relating the mass currents to the superfluid velocities. Move the sliders to see how it depends on the composition of matter and on the strength of the coupling.</p>
+
+<div id="entrainment-app" class="app">
+  <div class="controls">
+    <label for="eta">Asymmetry η = (ρ<sub>n</sub> − ρ<sub>p</sub>) / ρ <output id="eta-val">0.80</output></label>
+    <input type="range" id="eta" min="0" max="1" step="0.01" value="0.8">
+    <label for="ups">Υ (inverse isovector effective mass) <output id="ups-val">1.30</output></label>
+    <input type="range" id="ups" min="1" max="4" step="0.01" value="1.3">
+    <fieldset class="units">
+      <legend>Units</legend>
+      <label><input type="radio" name="unit" value="cgs" checked> 10¹⁴ g cm⁻³</label>
+      <label><input type="radio" name="unit" value="nuc"> MeV c⁻² fm⁻³</label>
+    </fieldset>
+  </div>
+  <svg class="plot" viewBox="0 0 640 400" role="img" aria-label="Entrainment matrix elements as functions of the baryon mass density"></svg>
+  <p class="readout" aria-live="polite"></p>
+</div>
+
+<h2>Equations</h2>
+<p>For a neutron–proton superfluid mixture at low temperature, the entrainment matrix takes the form (Eqs. 42–44 of the paper below):</p>
+<p class="eq">ρ<sub>nn</sub> = ½ ρ (1 + η) − ¼ ρ (1 − η²)(1 − Υ)<br>
+ρ<sub>pp</sub> = ½ ρ (1 − η) − ¼ ρ (1 − η²)(1 − Υ)<br>
+ρ<sub>np</sub> = ρ<sub>pn</sub> = ¼ ρ (1 − η²)(1 − Υ)</p>
+<p>Here ρ = ρ<sub>n</sub> + ρ<sub>p</sub> is the baryon mass density, plotted from 0.5 to 3 times m<sub>nuc</sub> n<sub>0</sub> with n<sub>0</sub> = 0.16 fm⁻³ (nuclear saturation density), and Υ is the dimensionless determinant of the entrainment matrix, which coincides with the inverse of the isovector effective mass. For simplicity, η and Υ are held fixed here; in a real star they vary with density.</p>
+
+<p class="note">Source: N. Chamel and V. Allard, <em>Entrainment effects in neutron-proton mixtures within the nuclear-energy density functional theory: Low-temperature limit</em>, Phys. Rev. C 100, 065801 (2019) (<a href="https://doi.org/10.1103/PhysRevC.100.065801">DOI</a>, <a href="https://arxiv.org/abs/2102.02474">arXiv</a>).</p>
+
+<script src="/assets/js/entrainment.js?v={{ site.time | date: '%s' }}" defer></script>
