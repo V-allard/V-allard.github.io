@@ -298,6 +298,24 @@ figcaption strong { color: var(--ink); }
 
 .research-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-family: var(--sans); font-size: 0.9rem; margin: 0 0 2rem; }
 
+/* ---------- Home: profil (trois domaines) ---------- */
+
+.profile { margin: 0 0 2.75rem; }
+.profile h2 { margin-top: 0; }
+.profile-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem;
+  margin: 1.25rem 0 1.25rem;
+}
+.profile-grid > div { border-top: 2px solid var(--star, #4b57c8); padding-top: 0.7rem; }
+.profile-grid dt { font-weight: 500; line-height: 1.3; margin-bottom: 0.35rem; }
+.profile-grid dd { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
+
+/* ---------- Home: expertise ---------- */
+
+.expertise { padding-left: 1.1rem; }
+.expertise li { margin-bottom: 0.9rem; }
+.expertise li::marker { color: var(--star, #4b57c8); }
+
 /* ---------- Home: selected work ---------- */
 
 .selected-work { margin: 0 0 2.5rem; }
@@ -479,6 +497,7 @@ a.zoom:focus-visible { outline: none; }
   h2 { font-size: 1.3rem; }
   .lede { font-size: 1.15rem; }
   .stats { gap: 1.5rem; }
+  .profile-grid { grid-template-columns: 1fr; gap: 1rem; }
   /* sur mobile : liste compacte, vignette à gauche */
   .work-grid { grid-template-columns: 1fr; gap: 1rem; }
   .work-grid li { display: grid; grid-template-columns: 112px 1fr; column-gap: 0.9rem; align-items: start; }
