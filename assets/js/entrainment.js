@@ -90,7 +90,7 @@
   if (!root) return;
   var funIn = root.querySelectorAll('input[name="functional"]');
   var unitIn = root.querySelectorAll('input[name="unit"]');
-  var svg = root.querySelector('svg.plot'), svgEta = root.querySelector('svg.plot-eta'), svgUps = root.querySelector('svg.plot-ups');
+  var svg = root.querySelector('svg.figure'), tip = root.querySelector('.tip');
   var readout = root.querySelector('.readout');
 
   function checked(list, dflt) { for (var i = 0; i < list.length; i++) if (list[i].checked) return list[i].value; return dflt; }
@@ -111,80 +111,133 @@
     return e;
   }
 
-  /* Trace générique : axes, grille, courbes échantillonnées */
-  function plot(target, W, H, M, xr, yr, series, xlabel, ylabel, markX) {
-    while (target.firstChild) target.removeChild(target.firstChild);
-    var sx = function (x) { return M.l + (x - xr[0]) / (xr[1] - xr[0]) * (W - M.l - M.r); };
-    var sy = function (y) { return H - M.b - (y - yr[0]) / (yr[1] - yr[0]) * (H - M.t - M.b); };
-    niceTicks(yr[0], yr[1], 5).forEach(function (t) {
-      target.appendChild(el('line', { x1: M.l, x2: W - M.r, y1: sy(t), y2: sy(t), class: Math.abs(t) < 1e-12 ? 'zero' : 'grid' }));
-      target.appendChild(el('text', { x: M.l - 10, y: sy(t) + 4, class: 'tick', 'text-anchor': 'end' }, fmt(t)));
-    });
-    niceTicks(xr[0], xr[1], 6).forEach(function (t) {
-      target.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: H - M.b, y2: H - M.b + 5, class: 'axis' }));
-      target.appendChild(el('text', { x: sx(t), y: H - M.b + 20, class: 'tick', 'text-anchor': 'middle' }, fmt(t)));
-    });
-    (markX || []).forEach(function (m) {
-      if (m.x < xr[0] || m.x > xr[1]) return;
-      target.appendChild(el('line', { x1: sx(m.x), x2: sx(m.x), y1: M.t, y2: H - M.b, class: 'mark' }));
-      var ml = el('text', { x: sx(m.x) + (m.left ? -5 : 5), y: M.t + 12, class: 'mark-label', 'text-anchor': m.left ? 'end' : 'start' }, 'n');
-      ml.appendChild(el('tspan', { 'baseline-shift': 'sub', 'font-size': '9px' }, m.sub));
-      target.appendChild(ml);
-    });
-    target.appendChild(el('line', { x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b, class: 'axis' }));
-    target.appendChild(el('line', { x1: M.l, x2: M.l, y1: M.t, y2: H - M.b, class: 'axis' }));
-    target.appendChild(el('text', { x: (M.l + W - M.r) / 2, y: H - 12, class: 'label', 'text-anchor': 'middle' }, xlabel));
-    var cy = (M.t + H - M.b) / 2;
-    target.appendChild(el('text', { x: 16, y: cy, class: 'label', 'text-anchor': 'middle', transform: 'rotate(-90 16 ' + cy + ')' }, ylabel));
-    series.forEach(function (s) {
-      var d = s.pts.map(function (p, i) { return (i ? 'L' : 'M') + sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1); }).join(' ');
-      target.appendChild(el('path', { d: d, class: 'curve ' + s.cls, fill: 'none' }));
-      if (s.label) {
-        var last = s.pts[s.pts.length - 1];
-        var lab = el('text', { x: sx(last[0]) - (s.below ? 34 : 6), y: sy(last[1]) + (s.below ? 19 : -9), class: 'clabel ' + s.cls, 'text-anchor': 'end' }, s.label[0]);
-        if (s.label[1]) lab.appendChild(el('tspan', { 'baseline-shift': 'sub', 'font-size': '11px' }, s.label[1]));
-        target.appendChild(lab);
-      }
-    });
+  function isCgs() { return checked(unitIn, 'cgs') === 'cgs'; }
+  function toMeV(x) { return isCgs() ? x * 1e14 / MEVFM3_TO_GCM3 : x; }
+  /* Grandeurs physiques à la densité n (fm^-3) */
+  function state(f, n) {
+    var e = eta(f, n), u = upsilon(f, n), rho = conv(mnuc * n), a = 0.25 * rho * (1 - e * e) * (1 - u);
+    return { n: n, rho: rho, nn: 0.5 * rho * (1 + e) - a, pp: 0.5 * rho * (1 - e) - a, np: a, eta: e, ups: u, yp: (1 - e) / 2 };
+  }
+  function addLabel(g, x, y, base, sub, cls, anchor) {
+    var t = el('text', { x: x, y: y, class: cls, 'text-anchor': anchor || 'end' });
+    t.appendChild(el('tspan', {}, base));
+    if (sub) t.appendChild(el('tspan', { 'baseline-shift': 'sub', 'font-size': '0.75em' }, sub));
+    g.appendChild(t); return t;
   }
 
-  function draw() {
-    var name = checked(funIn, 'BSk21'), f = FUNCTIONALS[name];
-    var nMax = 4 * n0, N = 200;
-    var nn = [], pp = [], np = [], et = [], up = [];
-    for (var i = 0; i <= N; i++) {
-      var n = f.ncc + (nMax - f.ncc) * i / N, e = eta(f, n), ups = upsilon(f, n), rho = conv(mnuc * n);
-      var a = 0.25 * rho * (1 - e * e) * (1 - ups);
-      nn.push([rho, 0.5 * rho * (1 + e) - a]); pp.push([rho, 0.5 * rho * (1 - e) - a]); np.push([rho, a]);
-      et.push([rho, e]); up.push([rho, ups]);
-    }
-    var xr = [conv(mnuc * f.ncc), conv(mnuc * nMax)], nmu = muonOnset(f),
-        markX = [{ x: conv(mnuc * nmu), sub: 'μ', left: true }, { x: conv(mnuc * n0), sub: '0' }];
-    var all = [].concat(nn, pp, np).map(function (p) { return p[1]; }).concat([0]);
-    var y0 = Math.min.apply(null, all), y1 = Math.max.apply(null, all), pad = (y1 - y0) * 0.08;
-    plot(svg, 640, 380, { l: 70, r: 20, t: 20, b: 56 }, xr, [y0 < 0 ? y0 - 2.6 * pad : 0, y1 + pad],
-      [{ pts: nn, cls: 'c-nn', label: ['ρ', 'nn'] }, { pts: pp, cls: 'c-pp', label: ['ρ', 'pp'] }, { pts: np, cls: 'c-np', label: ['ρ', 'np'], below: true }],
-      'baryon mass density ρ (' + unitLabel() + ')', 'entrainment matrix (' + unitLabel() + ')', markX);
-    var ev = et.map(function (p) { return p[1]; });
-    var e0 = Math.min.apply(null, ev), e1 = Math.max.apply(null, ev), ep = Math.max((e1 - e0) * 0.15, 0.01);
-    plot(svgEta, 640, 200, { l: 70, r: 20, t: 14, b: 50 }, xr, [Math.max(0, e0 - ep), Math.min(1, e1 + ep)],
-      [{ pts: et, cls: 'c-eta', label: ['η', ''] }],
-      'baryon mass density ρ (' + unitLabel() + ')', 'η', markX);
+  var current = null;   // dernière figure tracée (pour le curseur)
 
-    var uv = up.map(function (p) { return p[1]; });
-    var u1 = Math.max.apply(null, uv);
-    plot(svgUps, 640, 200, { l: 70, r: 20, t: 14, b: 50 }, xr, [1, u1 + Math.max((u1 - 1) * 0.12, 0.05)],
-      [{ pts: up, cls: 'c-eta', label: ['Υ', ''] }],
-      'baryon mass density ρ (' + unitLabel() + ')', 'Υ = m / m*ᵥ', markX);
+  /* Figure unique : trois panneaux empilés qui partagent l'axe des densités */
+  function draw() {
+    var name = checked(funIn, 'BSk24'), f = FUNCTIONALS[name];
+    var W = Math.max(280, Math.round(svg.getBoundingClientRect().width || 640)), small = W < 520;
+    var M = { l: 64, r: 14, t: 20, b: 46 }, gap = 14;
+    var nMax = 4 * n0, N = 220, S = [];
+    for (var i = 0; i <= N; i++) S.push(state(f, f.ncc + (nMax - f.ncc) * i / N));
+    var xr = [S[0].rho, S[N].rho], nmu = muonOnset(f);
+    var sx = function (x) { return M.l + (x - xr[0]) / (xr[1] - xr[0]) * (W - M.l - M.r); };
+    function col(k) { return S.map(function (s) { return s[k]; }); }
+    function mn(a) { return Math.min.apply(null, a); } function mx(a) { return Math.max.apply(null, a); }
+    var allM = [].concat(col('nn'), col('pp'), col('np'), [0]);
+    var m0 = mn(allM), m1 = mx(allM), mp = (m1 - m0) * 0.06;
+    var ev = col('eta'), e0 = mn(ev), e1 = mx(ev), ep = Math.max((e1 - e0) * 0.12, 0.01);
+    var uv = col('ups'), u1 = mx(uv);
+    var panels = [
+      { h: small ? 220 : 280, yr: [m0 < 0 ? m0 - (m1 + mp - m0) * 30 / ((small ? 220 : 280) - 30) : 0, m1 + mp], ylab: ['ρ', 'ij', ' (' + unitLabel() + ')'],
+        series: [{ k: 'nn', cls: 'c-nn', lab: ['ρ', 'nn'] }, { k: 'pp', cls: 'c-pp', lab: ['ρ', 'pp'] }, { k: 'np', cls: 'c-np', lab: ['ρ', 'np'], below: true }] },
+      { h: small ? 100 : 120, yr: [Math.max(0, e0 - ep), Math.min(1, e1 + ep)], ylab: ['η', '', ''], series: [{ k: 'eta', cls: 'c-eta' }] },
+      { h: small ? 100 : 120, yr: [1, u1 + Math.max((u1 - 1) * 0.1, 0.05)], ylab: ['m/m*', 'v', ''], series: [{ k: 'ups', cls: 'c-ups' }] }
+    ];
+    var y = M.t; panels.forEach(function (P) { P.top = y; y += P.h + gap; });
+    var plotBottom = y - gap, H = plotBottom + M.b;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('height', H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var xt = niceTicks(xr[0], xr[1], small ? 4 : 7);
+    // grille verticale commune
+    xt.forEach(function (t) { panels.forEach(function (P) { svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: P.top, y2: P.top + P.h, class: 'grid' })); }); });
+    panels.forEach(function (P) {
+      P.sy = function (v) { return P.top + P.h - (v - P.yr[0]) / (P.yr[1] - P.yr[0]) * P.h; };
+      niceTicks(P.yr[0], P.yr[1], Math.max(3, Math.floor(P.h / 42))).forEach(function (t) {
+        svg.appendChild(el('line', { x1: M.l, x2: W - M.r, y1: P.sy(t), y2: P.sy(t), class: Math.abs(t) < 1e-12 ? 'zero' : 'grid' }));
+        svg.appendChild(el('line', { x1: M.l - 4, x2: M.l, y1: P.sy(t), y2: P.sy(t), class: 'axis' }));
+        svg.appendChild(el('text', { x: M.l - 8, y: P.sy(t) + 4, class: 'tick', 'text-anchor': 'end' }, fmt(t)));
+      });
+      svg.appendChild(el('line', { x1: M.l, x2: M.l, y1: P.top, y2: P.top + P.h, class: 'axis' }));
+      svg.appendChild(el('line', { x1: M.l, x2: W - M.r, y1: P.top + P.h, y2: P.top + P.h, class: 'axis' }));
+      var cy = P.top + P.h / 2, yl = addLabel(svg, 18, cy, P.ylab[0], P.ylab[1], 'label', 'middle');
+      if (P.ylab[2]) yl.appendChild(el('tspan', {}, P.ylab[2]));
+      yl.setAttribute('transform', 'rotate(-90 18 ' + cy + ')');
+      P.series.forEach(function (s) {
+        var d = S.map(function (st, i) { return (i ? 'L' : 'M') + sx(st.rho).toFixed(1) + ' ' + P.sy(st[s.k]).toFixed(1); }).join(' ');
+        svg.appendChild(el('path', { d: d, class: 'curve ' + s.cls }));
+        var last = S[N];
+        if (s.lab) addLabel(svg, sx(last.rho) - (s.below ? 30 : 4), P.sy(last[s.k]) + (s.below ? 20 : -9), s.lab[0], s.lab[1], 'clabel ' + s.cls);
+      });
+    });
+    // graduations de l'axe des densités, en bas seulement, avec la valeur de départ rho_cc
+    xt.forEach(function (t) {
+      svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: plotBottom, y2: plotBottom + 5, class: 'axis' }));
+      svg.appendChild(el('text', { x: sx(t), y: plotBottom + 19, class: 'tick', 'text-anchor': 'middle' }, fmt(t)));
+    });
+    if (sx(xt[0]) - sx(xr[0]) > 34) {
+      svg.appendChild(el('line', { x1: sx(xr[0]), x2: sx(xr[0]), y1: plotBottom, y2: plotBottom + 5, class: 'axis' }));
+      svg.appendChild(el('text', { x: sx(xr[0]), y: plotBottom + 19, class: 'tick tick-cc', 'text-anchor': 'middle' }, fmt(+xr[0].toPrecision(3))));
+    }
+    addLabel(svg, (M.l + W - M.r) / 2, H - 8, 'baryon mass density ρ (' + unitLabel() + ')', '', 'label', 'middle');
+    // repères n_mu et n0 sur toute la hauteur
+    [{ n: nmu, sub: 'μ', left: true }, { n: n0, sub: '0' }].forEach(function (m) {
+      var x = sx(conv(mnuc * m.n)); if (x < M.l || x > W - M.r) return;
+      svg.appendChild(el('line', { x1: x, x2: x, y1: M.t - 4, y2: plotBottom, class: 'mark' }));
+      addLabel(svg, x + (m.left ? -4 : 4), M.t - 8, 'n', m.sub, 'mark-label', m.left ? 'end' : 'start');
+    });
+    // curseur de lecture
+    var cur = el('g', { class: 'cursor', visibility: 'hidden' });
+    cur.appendChild(el('line', { x1: 0, x2: 0, y1: M.t, y2: plotBottom, class: 'cursor-line' }));
+    var dots = [];
+    panels.forEach(function (P) { P.series.forEach(function (s) { var c = el('circle', { r: 4, class: 'dot ' + s.cls }); cur.appendChild(c); dots.push([c, P, s.k]); }); });
+    svg.appendChild(cur);
+    svg.appendChild(el('rect', { x: M.l, y: M.t, width: W - M.l - M.r, height: plotBottom - M.t, class: 'hit' }));
+    current = { f: f, sx: sx, xr: xr, M: M, W: W, cur: cur, dots: dots, plotBottom: plotBottom };
 
     var es = eta(f, n0), u0 = upsilon(f, n0), yp = (1 - es) / 2, rat = 0.25 * (1 - es * es) * (1 - u0) / yp;
     readout.innerHTML = 'With ' + name + ', the core begins at n<sub>cc</sub> = ' + f.ncc.toFixed(4) + ' fm⁻³ (ρ<sub>cc</sub> ≈ ' +
-      fmt(+conv(mnuc * f.ncc).toPrecision(3)) + (checked(unitIn, 'cgs') === 'cgs' ? ' × ' : ' ') + unitLabel() + '), and muons appear at n<sub>μ</sub> = ' + nmu.toFixed(3) + ' fm⁻³ (dotted lines mark n<sub>μ</sub> and n<sub>0</sub>). At saturation density n<sub>0</sub>, the proton fraction is Y<sub>p</sub> = ' +
-      yp.toFixed(3) + ' (η = ' + es.toFixed(3) + ') and Υ = ' + u0.toFixed(3) + ' (isovector effective mass m*<sub>v</sub>/m = ' + (1 / u0).toFixed(2) + '). With the protons at rest, a neutron superflow <i>V</i><sub>n</sub> then drives a proton mass current ' +
+      fmt(+conv(mnuc * f.ncc).toPrecision(3)) + (isCgs() ? ' × ' : ' ') + unitLabel() + '), and muons appear at n<sub>μ</sub> = ' + nmu.toFixed(3) + ' fm⁻³ (dotted lines mark n<sub>μ</sub> and n<sub>0</sub>). At saturation density n<sub>0</sub>, the proton fraction is Y<sub>p</sub> = ' +
+      yp.toFixed(3) + ' (η = ' + es.toFixed(3) + '), and the inverse isovector effective mass is m/m*<sub>v</sub> = ' + u0.toFixed(3) + ' (m*<sub>v</sub>/m = ' + (1 / u0).toFixed(2) + '). With the protons at rest, a neutron superflow <i>V</i><sub>n</sub> then drives a proton mass current ' +
       'ρ<sub>pn</sub><i>V</i><sub>n</sub> = <strong>' + rat.toFixed(3) + '</strong> × ρ<sub>p</sub><i>V</i><sub>n</sub> (negative: the protons flow backwards).';
     readout.innerHTML += '<br><span class="src">Proton fraction and n<sub>cc</sub> from ' + (f.p ? SRC.pearson : SRC.potekhin) +
-      '; Skyrme parameters for Υ from ' + (f.p ? SRC.gcp13 : SRC.gcp10) + '.</span>';
+      '; Skyrme parameters for m/m*<sub>v</sub> from ' + (f.p ? SRC.gcp13 : SRC.gcp10) + '.</span>';
+    tip.hidden = true;
   }
+
+  function show(evt) {
+    var c = current; if (!c) return;
+    var r = svg.getBoundingClientRect(), px = (evt.clientX - r.left) * c.W / r.width;
+    px = Math.min(Math.max(px, c.sx(c.xr[0])), c.sx(c.xr[1]));
+    var x = c.xr[0] + (px - c.sx(c.xr[0])) / (c.sx(c.xr[1]) - c.sx(c.xr[0])) * (c.xr[1] - c.xr[0]);
+    var st = state(c.f, toMeV(x) / mnuc);
+    c.cur.setAttribute('visibility', 'visible');
+    c.cur.firstChild.setAttribute('x1', px); c.cur.firstChild.setAttribute('x2', px);
+    c.dots.forEach(function (d) { d[0].setAttribute('cx', px); d[0].setAttribute('cy', d[1].sy(st[d[2]])); });
+    var v = function (z) { return (+z.toPrecision(3)).toString(); };
+    tip.innerHTML = '<b>ρ = ' + v(st.rho) + (isCgs() ? ' × ' : ' ') + unitLabel() + '</b><br>n = ' + st.n.toFixed(3) + ' fm⁻³ = ' + (st.n / n0).toFixed(2) + ' n<sub>0</sub>' +
+      '<table><tr><td><i class="sw c-nn"></i>ρ<sub>nn</sub></td><td>' + v(st.nn) + '</td></tr>' +
+      '<tr><td><i class="sw c-pp"></i>ρ<sub>pp</sub></td><td>' + v(st.pp) + '</td></tr>' +
+      '<tr><td><i class="sw c-np"></i>ρ<sub>np</sub></td><td>' + v(st.np) + '</td></tr>' +
+      '<tr><td>Y<sub>p</sub></td><td>' + st.yp.toFixed(3) + '</td></tr>' +
+      '<tr><td>η</td><td>' + st.eta.toFixed(3) + '</td></tr>' +
+      '<tr><td>m/m*<sub>v</sub></td><td>' + st.ups.toFixed(3) + '</td></tr></table>';
+    tip.hidden = false;
+    var scale = r.width / c.W, left = px * scale + 14, tw = tip.offsetWidth;
+    if (left + tw > r.width) left = px * scale - tw - 14;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (c.M.t * scale + 6) + 'px';
+  }
+  function hide() { if (current) current.cur.setAttribute('visibility', 'hidden'); tip.hidden = true; }
+  svg.addEventListener('pointermove', show);
+  svg.addEventListener('pointerdown', show);
+  svg.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
+  var lastW = 0;
+  if (window.ResizeObserver) new ResizeObserver(function () { var w = Math.round(svg.getBoundingClientRect().width); if (w !== lastW) { lastW = w; draw(); } }).observe(svg.parentNode);
   Array.prototype.forEach.call(funIn, function (i) { i.addEventListener('change', draw); });
   Array.prototype.forEach.call(unitIn, function (i) { i.addEventListener('change', draw); });
   draw();

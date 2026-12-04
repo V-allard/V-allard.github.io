@@ -401,7 +401,20 @@ a.zoom:focus-visible { outline: none; }
 .app input[type="range"] { width: 100%; accent-color: var(--star, #4b57c8); }
 .app .units { grid-column: 1 / -1; display: flex; gap: 1.25rem; border: 0; padding: 0; margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--muted); }
 .app .units legend { float: left; margin-right: 0.75rem; }
-.app svg.plot { display: block; width: 100%; height: auto; }
+.app .figure-wrap { position: relative; }
+.app svg.figure { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.app .hit { fill: transparent; cursor: crosshair; }
+.app .cursor-line { stroke: var(--ink); stroke-width: 1; opacity: 0.35; }
+.app .dot { stroke: var(--paper); stroke-width: 2; }
+.app .c-ups { stroke: #7a5cc4; fill: #7a5cc4; }
+.app .tick-cc { fill: var(--ink); }
+.app .tip { position: absolute; pointer-events: none; background: var(--card); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: 0.5rem 0.7rem; font-size: 0.8rem; line-height: 1.45; box-shadow: 0 4px 14px rgba(11, 18, 48, 0.12); white-space: nowrap; z-index: 2; }
+.app .tip table { border-collapse: collapse; margin-top: 0.3rem; }
+.app .tip td { padding: 0 0 0 0; }
+.app .tip td + td { padding-left: 1rem; text-align: right; font-variant-numeric: tabular-nums; }
+.app .tip .sw { display: inline-block; width: 0.7rem; height: 3px; margin: 0 0.35rem 0.2rem 0; vertical-align: middle; background: currentColor; border-radius: 2px; }
+.app .tip .sw.c-nn { color: var(--star, #4b57c8); } .app .tip .sw.c-pp { color: #e0a03c; } .app .tip .sw.c-np { color: var(--muted); }
+.app .hint { margin: 0.4rem 0 0; font-size: 0.8rem; color: var(--muted); }
 .app .grid { stroke: var(--rule); stroke-width: 1; }
 .app .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
 .app .axis { stroke: var(--ink); stroke-width: 1.2; }

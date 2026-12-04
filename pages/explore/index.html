@@ -27,9 +27,11 @@ description: "Interactive plot of the neutron–proton entrainment matrix in neu
       <label><input type="radio" name="unit" value="nuc"> MeV c⁻² fm⁻³</label>
     </fieldset>
   </div>
-  <svg class="plot" viewBox="0 0 640 380" role="img" aria-label="Entrainment matrix elements as functions of the baryon mass density"></svg>
-  <svg class="plot plot-eta" viewBox="0 0 640 200" role="img" aria-label="Asymmetry parameter eta as a function of the baryon mass density"></svg>
-  <svg class="plot plot-eta plot-ups" viewBox="0 0 640 200" role="img" aria-label="Inverse isovector effective mass Upsilon as a function of the baryon mass density"></svg>
+  <div class="figure-wrap">
+    <svg class="figure" role="img" aria-label="Entrainment matrix, asymmetry parameter eta and inverse isovector effective mass Upsilon as functions of the baryon mass density"></svg>
+    <div class="tip" hidden></div>
+  </div>
+  <p class="hint">Hover over the plot (or tap it) to read the values at a given density.</p>
   <p class="readout" aria-live="polite"></p>
 </div>
 
