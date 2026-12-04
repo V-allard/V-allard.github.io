@@ -1,0 +1,15 @@
+{
+  "source": "INSPIRE-HEP",
+  "profile_url": "https://inspirehep.net/search?p=a%20Allard%2C%20Valentin",
+  "papers": 7,
+  "citations": 84,
+  "citations_without_self": 40,
+  "h_index": 6,
+  "i10_index": 4,
+  "updated": "2026-12-04",
+  "updated_label": "December 2026",
+  "not_in_inspire": [
+    "10.3390/universe11050140",
+    "10.3390/ecu2023-14022"
+  ]
+}
