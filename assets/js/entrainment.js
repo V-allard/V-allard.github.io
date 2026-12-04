@@ -46,12 +46,20 @@
              sk: [431.0926664779080, 1e-5, 0.1113660804132826, -0.1387470051512829e9, -200, 2, 0.5, -150, -11, 1 / 12] },
     BSk26: { ncc: 0.0849477, p: [-0.0064, 0.690, 0.6074, 28.11, 2.455, 0.344, 4.6],
              sk: [439.5362910276484, 1e-5, -0.4049611465827575, -0.1147700505024855e9, -100, -3, 1 / 6, -120, -11, 1 / 12] },
-    // Skyrme standards (t4 = t5 = 0) : composition calculée par scripts/beta_equilibrium.py (_data/beta_eq.json)
-    SLy4:  { ncc: 0.080, tab: 'SLy4', src: 'sly4', sk: [486.82, -546.39, -0.344, -1.0, 0, 0, 1, 0, 0, 1] },
-    LNS:   { ncc: 0.077, tab: 'LNS',  src: 'lns',  sk: [266.735, -337.135, 0.65845, -0.95382, 0, 0, 1, 0, 0, 1] }
+    // Sans ajustement publié de Y_p : composition calculée par scripts/beta_equilibrium.py (_data/beta_eq.json) ;
+    // n_cc lu dans la même table. sk = [t1, t2, x1, x2, t4, x4, beta, t5, x5, gamma]
+    'BSk27*': { tab: 'BSk27*', src: 'gcp13b', sk: [376.1855572206445, -60.30802735033030, -0.3858531133024580, 1.259817672899405, 0, 0, 1, 0, 0, 1] },
+    BSk30:  { tab: 'BSk30', src: 'gcp16', sk: [760.6156656599435, 1e-5, 2.675188070519013, -0.4205132296022516e8, -500, 5, 0.08333, -40, -12, 0.25] },
+    BSk31:  { tab: 'BSk31', src: 'gcp16', sk: [762.9858221780253, 1e-5, 2.658108764280795, -0.4222908469908129e8, -500, 5, 0.08333, -40, -12, 0.25] },
+    BSk32:  { tab: 'BSk32', src: 'gcp16', sk: [768.8020980849032, 1e-5, 2.608576811741320, -0.4264941982541864e8, -500, 5, 0.08333, -40, -12, 0.25] },
+    SLy4:   { tab: 'SLy4', src: 'sly4', sk: [486.82, -546.39, -0.344, -1.0, 0, 0, 1, 0, 0, 1] },
+    LNS:    { tab: 'LNS', src: 'lns', sk: [266.735, -337.135, 0.65845, -0.95382, 0, 0, 1, 0, 0, 1] },
+    UNEDF0: { tab: 'UNEDF0', src: 'unedf0', sk: [277.50021224, 608.430905590, -1.77784395, -1.67699035, 0, 0, 1, 0, 0, 1] },
+    UNEDF1: { tab: 'UNEDF1', src: 'unedf1', sk: [239.40081204, 1575.11954190, -5.07723238, -1.36650561, 0, 0, 1, 0, 0, 1] }
   };
   var BETA = {};
   try { BETA = JSON.parse(document.getElementById('beta-eq').textContent); } catch (err) { BETA = {}; }
+  Object.keys(FUNCTIONALS).forEach(function (k) { var f = FUNCTIONALS[k]; if (f.tab && BETA[f.tab]) f.ncc = BETA[f.tab].ncc; });
   function tabFrac(f, key, n) {                    // interpolation linéaire dans la table d'équilibre bêta
     var t = BETA[f.tab], arr = t[key], x = (n - t.ncc) / t.dn, i = Math.max(0, Math.min(arr.length - 2, Math.floor(x))), w = x - i;
     return arr[i] * (1 - w) + arr[i + 1] * w;
@@ -62,7 +70,11 @@
     gcp10: '<a href="https://doi.org/10.1103/PhysRevC.82.035804">Goriely et al., PRC 82, 035804 (2010)</a>',
     gcp13: '<a href="https://doi.org/10.1103/PhysRevC.88.024308">Goriely et al., PRC 88, 024308 (2013)</a>',
     sly4: '<a href="https://doi.org/10.1016/S0375-9474(98)00180-8">Chabanat et al., Nucl. Phys. A 635, 231 (1998)</a>',
-    lns: '<a href="https://doi.org/10.1103/PhysRevC.73.014313">Cao et al., PRC 73, 014313 (2006)</a>'
+    lns: '<a href="https://doi.org/10.1103/PhysRevC.73.014313">Cao et al., PRC 73, 014313 (2006)</a>',
+    unedf0: '<a href="https://doi.org/10.1103/PhysRevC.82.024313">Kortelainen et al., PRC 82, 024313 (2010)</a>',
+    unedf1: '<a href="https://doi.org/10.1103/PhysRevC.85.024304">Kortelainen et al., PRC 85, 024304 (2012)</a>',
+    gcp13b: '<a href="https://doi.org/10.1103/PhysRevC.88.061302">Goriely et al., PRC 88, 061302(R) (2013)</a>',
+    gcp16: '<a href="https://doi.org/10.1103/PhysRevC.93.034337">Goriely et al., PRC 93, 034337 (2016)</a>'
   };
   function fracFit(q, n) {
     var y = (q[0] + q[1] * n + q[2] * Math.pow(n, 4)) / (1 + q[3] * Math.pow(n, 1.5) + q[4] * Math.pow(n, 4)) * Math.exp(-q[5] * Math.pow(n, 5));
@@ -223,7 +235,9 @@
     }
     addLabel(svg, (M.l + W - M.r) / 2, H - 8, 'baryon mass density ρ (' + unitLabel() + ')', '', 'label', 'middle');
     // repères n_mu et n0 sur toute la hauteur
-    [{ n: nmu, sub: 'μ', left: true }, { n: n0, sub: '0' }].forEach(function (m) {
+    var marks = [{ n: nmu, sub: 'μ', left: true }, { n: n0, sub: '0' }];
+    if (f.tab && BETA[f.tab].nmu_off) marks.push({ n: BETA[f.tab].nmu_off, sub: 'μ,off', left: true });
+    marks.forEach(function (m) {
       var x = sx(conv(mnuc * m.n)); if (x < M.l || x > W - M.r) return;
       svg.appendChild(el('line', { x1: x, x2: x, y1: M.t - 4, y2: plotBottom, class: 'mark' }));
       addLabel(svg, x + (m.left ? -4 : 4), M.t - 8, 'n', m.sub, 'mark-label', m.left ? 'end' : 'start');
@@ -238,8 +252,9 @@
     current = { f: f, sx: sx, xr: xr, M: M, W: W, cur: cur, dots: dots, plotBottom: plotBottom };
 
     var es = eta(f, n0), u0 = upsilon(f, n0), yp = (1 - es) / 2, rat = 0.25 * (1 - es * es) * (1 - u0) / yp;
-    readout.innerHTML = 'With ' + name + ', the core begins at n<sub>cc</sub> = ' + f.ncc.toFixed(4) + ' fm⁻³ (ρ<sub>cc</sub> ≈ ' +
-      fmt(+conv(mnuc * f.ncc).toPrecision(3)) + (isCgs() ? ' × ' : ' ') + unitLabel() + '), and muons appear at n<sub>μ</sub> = ' + nmu.toFixed(3) + ' fm⁻³ (dotted lines mark n<sub>μ</sub> and n<sub>0</sub>). At saturation density n<sub>0</sub>, the proton fraction is Y<sub>p</sub> = ' +
+    var tb = f.tab ? BETA[f.tab] : null, est = tb && tb.ncc_est;
+    readout.innerHTML = 'With ' + name + ', the core begins at n<sub>cc</sub> ' + (est ? '≈ ' + f.ncc.toFixed(3) + ' fm⁻³ (estimated, see below; ρ<sub>cc</sub> ≈ ' : '= ' + f.ncc.toFixed(4) + ' fm⁻³ (ρ<sub>cc</sub> ≈ ') +
+      fmt(+conv(mnuc * f.ncc).toPrecision(3)) + (isCgs() ? ' × ' : ' ') + unitLabel() + '), and muons appear at n<sub>μ</sub> = ' + nmu.toFixed(3) + ' fm⁻³' + (tb && tb.nmu_off ? ' and disappear again at ' + tb.nmu_off.toFixed(3) + ' fm⁻³, as the proton fraction falls' : '') + ' (dotted lines). At saturation density n<sub>0</sub>, the proton fraction is Y<sub>p</sub> = ' +
       yp.toFixed(3) + ' (η = ' + es.toFixed(3) + '), and the inverse isovector effective mass is m/m*<sub>v</sub> = ' + u0.toFixed(3) + ' (m*<sub>v</sub>/m = ' + (1 / u0).toFixed(2) + '). With the protons at rest, a neutron superflow <i>V</i><sub>n</sub> then drives a proton mass current ' +
       'ρ<sub>pn</sub><i>V</i><sub>n</sub> = <strong>' + rat.toFixed(3) + '</strong> × ρ<sub>p</sub><i>V</i><sub>n</sub> (negative: the protons flow backwards).';
     readout.innerHTML += '<br><span class="src">' + (f.tab
