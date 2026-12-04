@@ -420,6 +420,7 @@ a.zoom:focus-visible { outline: none; }
 .app .choice { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; border: 0; padding: 0; margin: 0 0 0.3rem; font-size: 0.9rem; }
 .app .choice legend { float: left; margin-right: 0.75rem; color: var(--muted); }
 .app .controls > div { grid-column: 1 / -1; }
+.app .readout .src { display: inline-block; margin-top: 0.4rem; font-size: 0.82rem; }
 .app .readout { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--muted); }
 .eq { padding: 0.9rem 1.1rem; background: var(--tag-bg); border-radius: 8px; line-height: 1.9; }
 @media (max-width: 680px) { .app .controls { grid-template-columns: 1fr; } }

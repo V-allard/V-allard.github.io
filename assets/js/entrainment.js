@@ -45,6 +45,12 @@
     BSk26: { ncc: 0.0849477, p: [-0.0064, 0.690, 0.6074, 28.11, 2.455, 0.344, 4.6],
              sk: [439.5362910276484, 1e-5, -0.4049611465827575, -0.1147700505024855e9, -100, -3, 1 / 6, -120, -11, 1 / 12] }
   };
+  var SRC = {
+    potekhin: '<a href="https://arxiv.org/abs/1310.0049">Potekhin et al., A&amp;A 560, A48 (2013)</a>',
+    pearson: '<a href="https://doi.org/10.1093/mnras/sty2413">Pearson et al., MNRAS 481, 2994 (2018)</a>',
+    gcp10: '<a href="https://doi.org/10.1103/PhysRevC.82.035804">Goriely et al., PRC 82, 035804 (2010)</a>',
+    gcp13: '<a href="https://doi.org/10.1103/PhysRevC.88.024308">Goriely et al., PRC 88, 024308 (2013)</a>'
+  };
   function fracFit(q, n) {
     var y = (q[0] + q[1] * n + q[2] * Math.pow(n, 4)) / (1 + q[3] * Math.pow(n, 1.5) + q[4] * Math.pow(n, 4)) * Math.exp(-q[5] * Math.pow(n, 5));
     return Math.max(0, y);
@@ -165,6 +171,8 @@
       fmt(+conv(mnuc * f.ncc).toPrecision(3)) + (checked(unitIn, 'cgs') === 'cgs' ? ' × ' : ' ') + unitLabel() + '). At saturation density n<sub>0</sub>, the proton fraction is Y<sub>p</sub> = ' +
       yp.toFixed(3) + ' (η = ' + es.toFixed(3) + ') and Υ = ' + u0.toFixed(3) + ' (isovector effective mass m*<sub>v</sub>/m = ' + (1 / u0).toFixed(2) + '). With the protons at rest, a neutron superflow <i>V</i><sub>n</sub> then drives a proton mass current ' +
       'ρ<sub>pn</sub><i>V</i><sub>n</sub> = <strong>' + rat.toFixed(3) + '</strong> × ρ<sub>p</sub><i>V</i><sub>n</sub> (negative: the protons flow backwards).';
+    readout.innerHTML += '<br><span class="src">Proton fraction and n<sub>cc</sub> from ' + (f.p ? SRC.pearson : SRC.potekhin) +
+      '; Skyrme parameters for Υ from ' + (f.p ? SRC.gcp13 : SRC.gcp10) + '.</span>';
   }
   Array.prototype.forEach.call(funIn, function (i) { i.addEventListener('change', draw); });
   Array.prototype.forEach.call(unitIn, function (i) { i.addEventListener('change', draw); });
