@@ -418,6 +418,7 @@ a.zoom:focus-visible { outline: none; }
 .app .grid { stroke: var(--rule); stroke-width: 1; }
 .app .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
 .app .axis { stroke: var(--ink); stroke-width: 1.2; }
+.app .axis.minor { stroke-width: 1; opacity: 0.7; }
 .app .tick { fill: var(--muted); font-size: 12px; font-family: var(--sans); }
 .app .label { fill: var(--ink); font-size: 13px; font-family: var(--sans); }
 .app .curve { stroke-width: 3; stroke-linecap: round; }
@@ -430,8 +431,12 @@ a.zoom:focus-visible { outline: none; }
 .app path.curve { fill: none; }
 .app .mark-label { fill: var(--muted); font-size: 11px; font-family: var(--sans); }
 .app .plot-eta { margin-top: 0.5rem; }
-.app .choice { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; border: 0; padding: 0; margin: 0 0 0.3rem; font-size: 0.9rem; }
-.app .choice legend { float: left; margin-right: 0.75rem; color: var(--muted); }
+.app .choice { grid-column: 1 / -1; display: block; border: 0; padding: 0; margin: 0 0 0.3rem; font-size: 0.9rem; }
+.app .choice legend { padding: 0; margin-bottom: 0.35rem; color: var(--muted); }
+.app .choice .grp { display: grid; grid-template-columns: 9.5rem 1fr; align-items: baseline; margin: 0.25rem 0; }
+.app .choice .grp-name { font-size: 0.8rem; color: var(--muted); }
+.app .choice .opts { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+@media (max-width: 680px) { .app .choice .grp { grid-template-columns: 1fr; gap: 0.25rem; } .app .choice .grp + .grp { margin-top: 0.5rem; } }
 .app .controls > div { grid-column: 1 / -1; }
 .app .readout .src { display: inline-block; margin-top: 0.4rem; font-size: 0.82rem; }
 .app .readout { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--muted); }

@@ -13,13 +13,23 @@ description: "Interactive plot of the neutron–proton entrainment matrix in neu
   <div class="controls">
     <fieldset class="choice">
       <legend>Nuclear energy-density functional</legend>
-      <label><input type="radio" name="functional" value="BSk19"> BSk19</label>
-      <label><input type="radio" name="functional" value="BSk20"> BSk20</label>
-      <label><input type="radio" name="functional" value="BSk21"> BSk21</label>
-      <label><input type="radio" name="functional" value="BSk22"> BSk22</label>
-      <label><input type="radio" name="functional" value="BSk24" checked> BSk24</label>
-      <label><input type="radio" name="functional" value="BSk25"> BSk25</label>
-      <label><input type="radio" name="functional" value="BSk26"> BSk26</label>
+      <div class="grp" data-grp="bsk"><span class="grp-name">Brussels–Montreal</span>
+        <div class="opts">
+        <label><input type="radio" name="functional" value="BSk19"> BSk19</label>
+        <label><input type="radio" name="functional" value="BSk20"> BSk20</label>
+        <label><input type="radio" name="functional" value="BSk21"> BSk21</label>
+        <label><input type="radio" name="functional" value="BSk22"> BSk22</label>
+        <label><input type="radio" name="functional" value="BSk24" checked> BSk24</label>
+        <label><input type="radio" name="functional" value="BSk25"> BSk25</label>
+        <label><input type="radio" name="functional" value="BSk26"> BSk26</label>
+        </div>
+      </div>
+      <div class="grp" data-grp="other"><span class="grp-name">Other Skyrme</span>
+        <div class="opts">
+        <label><input type="radio" name="functional" value="SLy4"> SLy4</label>
+        <label><input type="radio" name="functional" value="LNS"> LNS</label>
+        </div>
+      </div>
     </fieldset>
     <fieldset class="units">
       <legend>Units</legend>
@@ -33,6 +43,7 @@ description: "Interactive plot of the neutron–proton entrainment matrix in neu
   </div>
   <p class="hint">Hover over the plot (or tap it) to read the values at a given density.</p>
   <p class="readout" aria-live="polite"></p>
+  <script type="application/json" id="beta-eq">{{ site.data.beta_eq | jsonify }}</script>
 </div>
 
 <h2>Equations</h2>
@@ -42,12 +53,13 @@ description: "Interactive plot of the neutron–proton entrainment matrix in neu
 ρ<sub>np</sub> = ρ<sub>pn</sub> = ¼ ρ (1 − η²)(1 − Υ)</p>
 <p>Here ρ ≈ m<sub>nuc</sub> n is the baryon mass density, plotted across the core, from the crust–core transition ρ<sub>cc</sub> = m<sub>nuc</sub> n<sub>cc</sub> up to 4 m<sub>nuc</sub> n<sub>0</sub>, where n<sub>0</sub> = 0.16 fm⁻³ is the nuclear saturation density (dotted line). Υ is the dimensionless determinant of the entrainment matrix, which coincides with the inverse of the isovector effective mass.</p>
 
-<p>The asymmetry parameter η = (n<sub>n</sub> − n<sub>p</sub>)/n = 1 − 2Y<sub>p</sub> follows from the composition of beta-equilibrated matter. The proton fraction is obtained from charge neutrality, Y<sub>p</sub> = Y<sub>e</sub> + Y<sub>μ</sub>, for the Brussels–Montreal functionals:</p>
+<p>The asymmetry parameter η = (n<sub>n</sub> − n<sub>p</sub>)/n = 1 − 2Y<sub>p</sub> follows from the composition of beta-equilibrated matter. The proton fraction is obtained from charge neutrality, Y<sub>p</sub> = Y<sub>e</sub> + Y<sub>μ</sub>, for each functional:</p>
 <ul>
   <li><strong>BSk19, BSk20, BSk21</strong>: analytical fits of both the electron and the muon fractions (Eq. 9 and Table 6 of Potekhin et al. 2013).</li>
   <li><strong>BSk22, BSk24, BSk25, BSk26</strong>: analytical fit of the electron fraction (Eq. C17 and Table C7 of Pearson et al. 2018); the muon fraction then follows exactly from the equality of the electron and muon chemical potentials (Eqs. C14–C16). BSk22, BSk24 and BSk25 differ by their symmetry energy (J = 32, 30 and 29 MeV), while BSk26 shares J = 30 MeV with BSk24 but is fitted to a different equation of state of pure neutron matter.</li>
+  <li><strong>SLy4, LNS</strong>: no analytical fit is available, so the composition is computed directly. For each density, the beta-equilibrium condition μ<sub>n</sub> = μ<sub>p</sub> + μ<sub>e</sub>, with μ<sub>μ</sub> = μ<sub>e</sub> once muons are present, is solved together with charge neutrality. The nucleon chemical potentials follow from the Skyrme functional; electrons and muons are treated as relativistic Fermi gases including their exchange energy. The results are tabulated once and interpolated on this page. With the same calculation, the saturation properties published for these functionals are recovered (for instance J = 32.0 MeV and L = 46 MeV for SLy4, J = 33.4 MeV and L = 61.5 MeV for LNS). Neither functional allows the direct Urca process in the plotted range.</li>
 </ul>
-<p>Each curve starts at the crust–core transition density n<sub>cc</sub> of its functional (Table 7 of Potekhin et al. 2013; Table 14 of Pearson et al. 2018). The kink in η marks the appearance of muons, at the density n<sub>μ</sub> where the electron chemical potential reaches the muon rest-mass energy, m<sub>μ</sub>c² ≈ 105.7 MeV (dotted line labelled n<sub>μ</sub>). A proton fraction above about 11–15% opens the fast direct Urca cooling process: this happens at n ≈ 0.33, 0.45 and 0.47 fm⁻³ for BSk22, BSk24 and BSk25, but not below 1.46 fm⁻³ for BSk26, whose proton fraction stays low.</p>
+<p>Each curve starts at the crust–core transition density n<sub>cc</sub> of its functional (Table 7 of Potekhin et al. 2013; Table 14 of Pearson et al. 2018; for SLy4 and LNS, n<sub>cc</sub> = 0.080 and 0.077 fm⁻³ from a thermodynamic stability analysis). The kink in η marks the appearance of muons, at the density n<sub>μ</sub> where the electron chemical potential reaches the muon rest-mass energy, m<sub>μ</sub>c² ≈ 105.7 MeV (dotted line labelled n<sub>μ</sub>). A proton fraction above about 11–15% opens the fast direct Urca cooling process: this happens at n ≈ 0.33, 0.45 and 0.47 fm⁻³ for BSk22, BSk24 and BSk25, but not below 1.46 fm⁻³ for BSk26, whose proton fraction stays low.</p>
 
 <h2>Effective masses</h2>
 <p>For a Skyrme-type functional, the effective mass of nucleon species q (n or p) is given by</p>
@@ -58,8 +70,8 @@ description: "Interactive plot of the neutron–proton entrainment matrix in neu
 <p>The isovector effective mass then follows from</p>
 <p class="eq">Υ = m / m*<sub>v</sub> = (m/m*<sub>n</sub> − (n<sub>n</sub>/n<sub>p</sub>) m/m*<sub>p</sub>)(1 − n<sub>n</sub>/n<sub>p</sub>)<sup>−1</sup><br>
 &nbsp;&nbsp;= 1 + (2ρ/ħ²)(δE/δX<sub>0</sub> − δE/δX<sub>1</sub>).</p>
-<p>The terms in ρ<sub>q</sub> cancel, so Υ depends on the total density only, not on the composition. The Skyrme parameters of each functional are those of the original fits (BSk19–21: Goriely, Chamel &amp; Pearson 2010; BSk22–26: Goriely, Chamel &amp; Pearson 2013), with m taken as the mean nucleon mass. As a check, they all give an isoscalar effective mass m*<sub>s</sub>/m = 0.80 at saturation density, the value imposed in the fits.</p>
+<p>The terms in ρ<sub>q</sub> cancel, so Υ depends on the total density only, not on the composition. The Skyrme parameters of each functional are those of the original fits (BSk19–21: Goriely, Chamel &amp; Pearson 2010; BSk22–26: Goriely, Chamel &amp; Pearson 2013; SLy4: Chabanat et al. 1998; LNS: Cao et al. 2006), with m taken as the mean nucleon mass. As a check, the Brussels–Montreal parameters all give an isoscalar effective mass m*<sub>s</sub>/m = 0.80 at saturation density, the value imposed in their fits; SLy4 and LNS give their published values, 0.69 and 0.83. For SLy4 and LNS, t<sub>4</sub> = t<sub>5</sub> = 0.</p>
 
-<p class="note">Sources: N. Chamel and V. Allard, <em>Entrainment effects in neutron-proton mixtures within the nuclear-energy density functional theory: Low-temperature limit</em>, Phys. Rev. C 100, 065801 (2019) (<a href="https://doi.org/10.1103/PhysRevC.100.065801">DOI</a>, <a href="https://arxiv.org/abs/2102.02474">arXiv</a>); A. Y. Potekhin, A. F. Fantina, N. Chamel, J. M. Pearson and S. Goriely, <em>Analytical representations of unified equations of state for neutron-star matter</em>, Astron. Astrophys. 560, A48 (2013) (<a href="https://arxiv.org/abs/1310.0049">arXiv</a>); J. M. Pearson, N. Chamel, A. Y. Potekhin, A. F. Fantina, C. Ducoin, A. K. Dutta and S. Goriely, <em>Unified equations of state for cold non-accreting neutron stars with Brussels–Montreal functionals – I. Role of symmetry energy</em>, Mon. Not. R. Astron. Soc. 481, 2994 (2018) (<a href="https://doi.org/10.1093/mnras/sty2413">DOI</a>, <a href="https://arxiv.org/abs/1903.04981">arXiv</a>); S. Goriely, N. Chamel and J. M. Pearson, Phys. Rev. C 82, 035804 (2010) (<a href="https://doi.org/10.1103/PhysRevC.82.035804">DOI</a>) and Phys. Rev. C 88, 024308 (2013) (<a href="https://doi.org/10.1103/PhysRevC.88.024308">DOI</a>).</p>
+<p class="note">Sources: N. Chamel and V. Allard, <em>Entrainment effects in neutron-proton mixtures within the nuclear-energy density functional theory: Low-temperature limit</em>, Phys. Rev. C 100, 065801 (2019) (<a href="https://doi.org/10.1103/PhysRevC.100.065801">DOI</a>, <a href="https://arxiv.org/abs/2102.02474">arXiv</a>); A. Y. Potekhin, A. F. Fantina, N. Chamel, J. M. Pearson and S. Goriely, <em>Analytical representations of unified equations of state for neutron-star matter</em>, Astron. Astrophys. 560, A48 (2013) (<a href="https://arxiv.org/abs/1310.0049">arXiv</a>); J. M. Pearson, N. Chamel, A. Y. Potekhin, A. F. Fantina, C. Ducoin, A. K. Dutta and S. Goriely, <em>Unified equations of state for cold non-accreting neutron stars with Brussels–Montreal functionals – I. Role of symmetry energy</em>, Mon. Not. R. Astron. Soc. 481, 2994 (2018) (<a href="https://doi.org/10.1093/mnras/sty2413">DOI</a>, <a href="https://arxiv.org/abs/1903.04981">arXiv</a>); S. Goriely, N. Chamel and J. M. Pearson, Phys. Rev. C 82, 035804 (2010) (<a href="https://doi.org/10.1103/PhysRevC.82.035804">DOI</a>) and Phys. Rev. C 88, 024308 (2013) (<a href="https://doi.org/10.1103/PhysRevC.88.024308">DOI</a>); E. Chabanat, P. Bonche, P. Haensel, J. Meyer and R. Schaeffer, Nucl. Phys. A 635, 231 (1998) (<a href="https://doi.org/10.1016/S0375-9474(98)00180-8">DOI</a>); X. Cao, U. Lombardo, C. W. Shen and N. Van Giai, Phys. Rev. C 73, 014313 (2006) (<a href="https://doi.org/10.1103/PhysRevC.73.014313">DOI</a>).</p>
 
 <script src="/assets/js/entrainment.js?v={{ site.time | date: '%s' }}" defer></script>
