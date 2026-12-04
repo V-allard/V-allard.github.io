@@ -3,27 +3,52 @@
      rho_nn = rho(1+eta)/2 - rho(1-eta^2)(1-Ups)/4
      rho_pp = rho(1-eta)/2 - rho(1-eta^2)(1-Ups)/4
      rho_np = rho_pn = rho(1-eta^2)(1-Ups)/4
-   Composition à l'équilibre bêta (fractions d'électrons et de muons), Eq. (9) et Table 6 de
-   Potekhin et al., A&A 560, A48 (2013), arXiv:1310.0049 :
-     Y = (q1 + q2 n + q3 n^4) / (1 + q4 n^1.5 + q5 n^4) * exp(-q6 n^5),  n = n_b / fm^-3
-   (valeurs négatives remplacées par zéro). Neutralité : Y_p = Y_e + Y_mu ; eta = 1 - 2 Y_p.
-   Ajustement valable dans le cœur seulement (n > n_cc, Table 7).                          */
+   Composition à l'équilibre bêta, Y_p = Y_e + Y_mu (neutralité), eta = 1 - 2 Y_p, n = n_b / fm^-3 :
+   - BSk19/20/21 : Eq. (9) et Table 6 de Potekhin et al., A&A 560, A48 (2013), arXiv:1310.0049
+       Y = (q1 + q2 n + q3 n^4) / (1 + q4 n^1.5 + q5 n^4) * exp(-q6 n^5)  (pour e et mu ; négatif -> 0)
+   - BSk22/24/25/26 : Eq. (C17) et Table C7 de Pearson et al., MNRAS 481, 2994 (2018)
+       Y_e = (p1 + p2 n + p6 n^1.5 + p3 n^p7) / (1 + p4 n^1.5 + p5 n^p7)
+     et muons par l'égalité des potentiels chimiques (Eqs. C14-C16) :
+       x_e = (hbar/m_e c)(3 pi^2 n_e)^(1/3),
+       n_mu = (m_e c/hbar)^3 [1 + x_e^2 - (m_mu/m_e)^2]^(3/2) / (3 pi^2)  si positif, 0 sinon.
+     Contrôles : seuils Urca direct 0.333 / 0.453 / 0.469 / 1.458 fm^-3 (Table 19) retrouvés.
+   Densité de transition croûte-cœur n_cc : Table 7 de Potekhin 2013, Table 14 de Pearson 2018.  */
 (function () {
   var mp = 938.272046, mn = 939.565379;            // MeV
   var mnuc = 2 / (1 / mn + 1 / mp);                // MeV
   var n0 = 0.16;                                   // fm^-3
   var MEVFM3_TO_GCM3 = 1.78266192e12;              // 1 MeV c^-2 fm^-3 en g cm^-3
 
+  var HBARC = 197.3269804, ME = 0.51099895, MMU = 105.6584;   // MeV fm, MeV, MeV
+
   var FUNCTIONALS = {
     BSk19: { ncc: 0.0885, e: [-0.0157, 0.9063, 0, 26.97, 106.5, 4.82],     mu: [-0.0315, 0.25, 0, 12.42, 72.4, 19.5] },
     BSk20: { ncc: 0.0854, e: [-0.0078, 0.745, 0.508, 22.888, 0.449, 0.00323], mu: [-0.0364, 0.2748, 0.2603, 12.99, 0.0767, 0.00413] },
-    BSk21: { ncc: 0.0809, e: [0.00575, 0.4983, 9.673, 16.31, 38.364, 0],    mu: [-0.0365, 0.247, 11.49, 24.55, 48.544, 0] }
+    BSk21: { ncc: 0.0809, e: [0.00575, 0.4983, 9.673, 16.31, 38.364, 0],    mu: [-0.0365, 0.247, 11.49, 24.55, 48.544, 0] },
+    //                  p1       p2     p3      p4     p5     p6     p7
+    BSk22: { ncc: 0.0716068, p: [-0.0024, 0.456, 12.349, 16.15, 48.72, 0.311, 3.674] },
+    BSk24: { ncc: 0.0807555, p: [0.0021, 0.581, 9.874, 16.20, 39.20, -0.148, 4] },
+    BSk25: { ncc: 0.0855534, p: [0.0164, 0.410, 4.471, 3.89, 17.64, -0.517, 4] },
+    BSk26: { ncc: 0.0849477, p: [-0.0064, 0.690, 0.6074, 28.11, 2.455, 0.344, 4.6] }
   };
   function fracFit(q, n) {
     var y = (q[0] + q[1] * n + q[2] * Math.pow(n, 4)) / (1 + q[3] * Math.pow(n, 1.5) + q[4] * Math.pow(n, 4)) * Math.exp(-q[5] * Math.pow(n, 5));
     return Math.max(0, y);
   }
-  function eta(f, n) { return 1 - 2 * (fracFit(f.e, n) + fracFit(f.mu, n)); }
+  function yeFit(p, n) {
+    var a = Math.pow(n, 1.5), b = Math.pow(n, p[6]);
+    return (p[0] + p[1] * n + p[5] * a + p[2] * b) / (1 + p[3] * a + p[4] * b);
+  }
+  function ymuExact(ye, n) {
+    var xe = HBARC / ME * Math.cbrt(3 * Math.PI * Math.PI * ye * n);
+    var d = 1 + xe * xe - (MMU / ME) * (MMU / ME);
+    return d > 0 ? Math.pow(ME / HBARC, 3) * Math.pow(d, 1.5) / (3 * Math.PI * Math.PI) / n : 0;
+  }
+  function protonFraction(f, n) {
+    if (f.p) { var ye = yeFit(f.p, n); return ye + ymuExact(ye, n); }
+    return fracFit(f.e, n) + fracFit(f.mu, n);
+  }
+  function eta(f, n) { return 1 - 2 * protonFraction(f, n); }
 
   var root = document.getElementById('entrainment-app');
   if (!root) return;
@@ -52,7 +77,7 @@
   }
 
   /* Trace générique : axes, grille, courbes échantillonnées */
-  function plot(target, W, H, M, xr, yr, series, xlabel, ylabel, crustX) {
+  function plot(target, W, H, M, xr, yr, series, xlabel, ylabel, markX) {
     while (target.firstChild) target.removeChild(target.firstChild);
     var sx = function (x) { return M.l + (x - xr[0]) / (xr[1] - xr[0]) * (W - M.l - M.r); };
     var sy = function (y) { return H - M.b - (y - yr[0]) / (yr[1] - yr[0]) * (H - M.t - M.b); };
@@ -64,6 +89,12 @@
       target.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: H - M.b, y2: H - M.b + 5, class: 'axis' }));
       target.appendChild(el('text', { x: sx(t), y: H - M.b + 20, class: 'tick', 'text-anchor': 'middle' }, fmt(t)));
     });
+    if (markX != null) {
+      target.appendChild(el('line', { x1: sx(markX), x2: sx(markX), y1: M.t, y2: H - M.b, class: 'mark' }));
+      var ml = el('text', { x: sx(markX) + 5, y: M.t + 12, class: 'mark-label' }, 'n');
+      ml.appendChild(el('tspan', { 'baseline-shift': 'sub', 'font-size': '9px' }, '0'));
+      target.appendChild(ml);
+    }
     target.appendChild(el('line', { x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b, class: 'axis' }));
     target.appendChild(el('line', { x1: M.l, x2: M.l, y1: M.t, y2: H - M.b, class: 'axis' }));
     target.appendChild(el('text', { x: (M.l + W - M.r) / 2, y: H - 12, class: 'label', 'text-anchor': 'middle' }, xlabel));
@@ -84,7 +115,7 @@
   function draw() {
     var ups = +upsIn.value; upsOut.textContent = ups.toFixed(2);
     var name = checked(funIn, 'BSk21'), f = FUNCTIONALS[name];
-    var nMin = 0.5 * n0, nMax = 3 * n0, N = 160;
+    var nMax = 4 * n0, N = 200;
     var nn = [], pp = [], np = [], et = [];
     for (var i = 0; i <= N; i++) {
       var n = f.ncc + (nMax - f.ncc) * i / N, e = eta(f, n), rho = conv(mnuc * n);
@@ -92,21 +123,22 @@
       nn.push([rho, 0.5 * rho * (1 + e) - a]); pp.push([rho, 0.5 * rho * (1 - e) - a]); np.push([rho, a]);
       et.push([rho, e]);
     }
-    var xr = [conv(mnuc * nMin), conv(mnuc * nMax)], crustX = conv(mnuc * f.ncc);
+    var xr = [conv(mnuc * f.ncc), conv(mnuc * nMax)], markX = conv(mnuc * n0);
     var all = [].concat(nn, pp, np).map(function (p) { return p[1]; }).concat([0]);
     var y0 = Math.min.apply(null, all), y1 = Math.max.apply(null, all), pad = (y1 - y0) * 0.08;
-    plot(svg, 640, 380, { l: 70, r: 20, t: 20, b: 56 }, xr, [y0 < 0 ? y0 - pad : 0, y1 + pad],
+    plot(svg, 640, 380, { l: 70, r: 20, t: 20, b: 56 }, xr, [y0 < 0 ? y0 - 2.6 * pad : 0, y1 + pad],
       [{ pts: nn, cls: 'c-nn', label: ['ρ', 'nn'] }, { pts: pp, cls: 'c-pp', label: ['ρ', 'pp'] }, { pts: np, cls: 'c-np', label: ['ρ', 'np'], below: true }],
-      'baryon mass density ρ (' + unitLabel() + ')', 'entrainment matrix (' + unitLabel() + ')', crustX);
+      'baryon mass density ρ (' + unitLabel() + ')', 'entrainment matrix (' + unitLabel() + ')', markX);
     var ev = et.map(function (p) { return p[1]; });
     var e0 = Math.min.apply(null, ev), e1 = Math.max.apply(null, ev), ep = Math.max((e1 - e0) * 0.15, 0.01);
     plot(svgEta, 640, 200, { l: 70, r: 20, t: 14, b: 50 }, xr, [Math.max(0, e0 - ep), Math.min(1, e1 + ep)],
       [{ pts: et, cls: 'c-eta', label: ['η', ''] }],
-      'baryon mass density ρ (' + unitLabel() + ')', 'η', crustX);
+      'baryon mass density ρ (' + unitLabel() + ')', 'η', markX);
 
     var es = eta(f, n0), yp = (1 - es) / 2, rat = 0.25 * (1 - es * es) * (1 - ups) / yp;
-    readout.innerHTML = 'At saturation density (n = n<sub>0</sub>), ' + name + ' gives a proton fraction Y<sub>p</sub> = ' + yp.toFixed(3) +
-      ' (η = ' + es.toFixed(3) + '). With the protons at rest, a neutron superflow <i>V</i><sub>n</sub> then drives a proton mass current ' +
+    readout.innerHTML = 'With ' + name + ', the core begins at n<sub>cc</sub> = ' + f.ncc.toFixed(4) + ' fm⁻³ (ρ<sub>cc</sub> ≈ ' +
+      fmt(+conv(mnuc * f.ncc).toPrecision(3)) + (checked(unitIn, 'cgs') === 'cgs' ? ' × ' : ' ') + unitLabel() + '). At saturation density n<sub>0</sub>, the proton fraction is Y<sub>p</sub> = ' +
+      yp.toFixed(3) + ' (η = ' + es.toFixed(3) + '). With the protons at rest, a neutron superflow <i>V</i><sub>n</sub> then drives a proton mass current ' +
       'ρ<sub>pn</sub><i>V</i><sub>n</sub> = <strong>' + rat.toFixed(3) + '</strong> × ρ<sub>p</sub><i>V</i><sub>n</sub> (negative: the protons flow backwards).';
   }
   upsIn.addEventListener('input', draw);

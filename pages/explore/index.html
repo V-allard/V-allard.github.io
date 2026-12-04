@@ -15,7 +15,11 @@ description: "Interactive plot of the neutron–proton entrainment matrix in neu
       <legend>Nuclear energy-density functional</legend>
       <label><input type="radio" name="functional" value="BSk19"> BSk19</label>
       <label><input type="radio" name="functional" value="BSk20"> BSk20</label>
-      <label><input type="radio" name="functional" value="BSk21" checked> BSk21</label>
+      <label><input type="radio" name="functional" value="BSk21"> BSk21</label>
+      <label><input type="radio" name="functional" value="BSk22"> BSk22</label>
+      <label><input type="radio" name="functional" value="BSk24" checked> BSk24</label>
+      <label><input type="radio" name="functional" value="BSk25"> BSk25</label>
+      <label><input type="radio" name="functional" value="BSk26"> BSk26</label>
     </fieldset>
     <div>
       <label for="ups">Υ (inverse isovector effective mass) <output id="ups-val">1.30</output></label>
@@ -37,10 +41,15 @@ description: "Interactive plot of the neutron–proton entrainment matrix in neu
 <p class="eq">ρ<sub>nn</sub> = ½ ρ (1 + η) − ¼ ρ (1 − η²)(1 − Υ)<br>
 ρ<sub>pp</sub> = ½ ρ (1 − η) − ¼ ρ (1 − η²)(1 − Υ)<br>
 ρ<sub>np</sub> = ρ<sub>pn</sub> = ¼ ρ (1 − η²)(1 − Υ)</p>
-<p>Here ρ ≈ m<sub>nuc</sub> n is the baryon mass density, plotted from 0.5 to 3 times m<sub>nuc</sub> n<sub>0</sub> with n<sub>0</sub> = 0.16 fm⁻³ (nuclear saturation density), and Υ is the dimensionless determinant of the entrainment matrix, which coincides with the inverse of the isovector effective mass. Υ is held fixed here; in reality it also varies with density.</p>
+<p>Here ρ ≈ m<sub>nuc</sub> n is the baryon mass density, plotted across the core, from the crust–core transition ρ<sub>cc</sub> = m<sub>nuc</sub> n<sub>cc</sub> up to 4 m<sub>nuc</sub> n<sub>0</sub>, where n<sub>0</sub> = 0.16 fm⁻³ is the nuclear saturation density (dotted line), and Υ is the dimensionless determinant of the entrainment matrix, which coincides with the inverse of the isovector effective mass. Υ is held fixed here; in reality it also varies with density.</p>
 
-<p>The asymmetry parameter η = (n<sub>n</sub> − n<sub>p</sub>)/n = 1 − 2Y<sub>p</sub> follows from the composition of beta-equilibrated matter. The proton fraction is obtained from charge neutrality, Y<sub>p</sub> = Y<sub>e</sub> + Y<sub>μ</sub>, using the analytical fits of the electron and muon fractions for the Brussels–Montreal functionals BSk19, BSk20 and BSk21 (Eq. 9 and Table 6 of Potekhin et al. 2013). These fits apply to the core only, so the curves start at the crust–core boundary (n ≈ 0.081–0.089 fm⁻³ depending on the functional). The kink in η marks the appearance of muons.</p>
+<p>The asymmetry parameter η = (n<sub>n</sub> − n<sub>p</sub>)/n = 1 − 2Y<sub>p</sub> follows from the composition of beta-equilibrated matter. The proton fraction is obtained from charge neutrality, Y<sub>p</sub> = Y<sub>e</sub> + Y<sub>μ</sub>, for the Brussels–Montreal functionals:</p>
+<ul>
+  <li><strong>BSk19, BSk20, BSk21</strong>: analytical fits of both the electron and the muon fractions (Eq. 9 and Table 6 of Potekhin et al. 2013).</li>
+  <li><strong>BSk22, BSk24, BSk25, BSk26</strong>: analytical fit of the electron fraction (Eq. C17 and Table C7 of Pearson et al. 2018); the muon fraction then follows exactly from the equality of the electron and muon chemical potentials (Eqs. C14–C16). BSk22, BSk24 and BSk25 differ by their symmetry energy (J = 32, 30 and 29 MeV), while BSk26 shares J = 30 MeV with BSk24 but is fitted to a different equation of state of pure neutron matter.</li>
+</ul>
+<p>Each curve starts at the crust–core transition density n<sub>cc</sub> of its functional (Table 7 of Potekhin et al. 2013; Table 14 of Pearson et al. 2018). The kink in η marks the appearance of muons. A proton fraction above about 11–15% opens the fast direct Urca cooling process: this happens at n ≈ 0.33, 0.45 and 0.47 fm⁻³ for BSk22, BSk24 and BSk25, but not below 1.46 fm⁻³ for BSk26, whose proton fraction stays low.</p>
 
-<p class="note">Sources: N. Chamel and V. Allard, <em>Entrainment effects in neutron-proton mixtures within the nuclear-energy density functional theory: Low-temperature limit</em>, Phys. Rev. C 100, 065801 (2019) (<a href="https://doi.org/10.1103/PhysRevC.100.065801">DOI</a>, <a href="https://arxiv.org/abs/2102.02474">arXiv</a>); A. Y. Potekhin, A. F. Fantina, N. Chamel, J. M. Pearson and S. Goriely, <em>Analytical representations of unified equations of state for neutron-star matter</em>, Astron. Astrophys. 560, A48 (2013) (<a href="https://arxiv.org/abs/1310.0049">arXiv</a>).</p>
+<p class="note">Sources: N. Chamel and V. Allard, <em>Entrainment effects in neutron-proton mixtures within the nuclear-energy density functional theory: Low-temperature limit</em>, Phys. Rev. C 100, 065801 (2019) (<a href="https://doi.org/10.1103/PhysRevC.100.065801">DOI</a>, <a href="https://arxiv.org/abs/2102.02474">arXiv</a>); A. Y. Potekhin, A. F. Fantina, N. Chamel, J. M. Pearson and S. Goriely, <em>Analytical representations of unified equations of state for neutron-star matter</em>, Astron. Astrophys. 560, A48 (2013) (<a href="https://arxiv.org/abs/1310.0049">arXiv</a>); J. M. Pearson, N. Chamel, A. Y. Potekhin, A. F. Fantina, C. Ducoin, A. K. Dutta and S. Goriely, <em>Unified equations of state for cold non-accreting neutron stars with Brussels–Montreal functionals – I. Role of symmetry energy</em>, Mon. Not. R. Astron. Soc. 481, 2994 (2018) (<a href="https://doi.org/10.1093/mnras/sty2413">DOI</a>, <a href="https://arxiv.org/abs/1903.04981">arXiv</a>).</p>
 
 <script src="/assets/js/entrainment.js?v={{ site.time | date: '%s' }}" defer></script>
