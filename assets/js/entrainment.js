@@ -64,6 +64,15 @@
     var d = 1 + xe * xe - (MMU / ME) * (MMU / ME);
     return d > 0 ? Math.pow(ME / HBARC, 3) * Math.pow(d, 1.5) / (3 * Math.PI * Math.PI) / n : 0;
   }
+  function muonFraction(f, n) {
+    return f.p ? ymuExact(yeFit(f.p, n), n) : fracFit(f.mu, n);
+  }
+  function muonOnset(f) {                          // n_mu : premier n où Y_mu > 0 (bissection)
+    var a = f.ncc, b = 0.4;
+    if (muonFraction(f, a) > 0) return a;
+    for (var i = 0; i < 60; i++) { var c = 0.5 * (a + b); if (muonFraction(f, c) > 0) b = c; else a = c; }
+    return b;
+  }
   function protonFraction(f, n) {
     if (f.p) { var ye = yeFit(f.p, n); return ye + ymuExact(ye, n); }
     return fracFit(f.e, n) + fracFit(f.mu, n);
@@ -115,12 +124,13 @@
       target.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: H - M.b, y2: H - M.b + 5, class: 'axis' }));
       target.appendChild(el('text', { x: sx(t), y: H - M.b + 20, class: 'tick', 'text-anchor': 'middle' }, fmt(t)));
     });
-    if (markX != null) {
-      target.appendChild(el('line', { x1: sx(markX), x2: sx(markX), y1: M.t, y2: H - M.b, class: 'mark' }));
-      var ml = el('text', { x: sx(markX) + 5, y: M.t + 12, class: 'mark-label' }, 'n');
-      ml.appendChild(el('tspan', { 'baseline-shift': 'sub', 'font-size': '9px' }, '0'));
+    (markX || []).forEach(function (m) {
+      if (m.x < xr[0] || m.x > xr[1]) return;
+      target.appendChild(el('line', { x1: sx(m.x), x2: sx(m.x), y1: M.t, y2: H - M.b, class: 'mark' }));
+      var ml = el('text', { x: sx(m.x) + (m.left ? -5 : 5), y: M.t + 12, class: 'mark-label', 'text-anchor': m.left ? 'end' : 'start' }, 'n');
+      ml.appendChild(el('tspan', { 'baseline-shift': 'sub', 'font-size': '9px' }, m.sub));
       target.appendChild(ml);
-    }
+    });
     target.appendChild(el('line', { x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b, class: 'axis' }));
     target.appendChild(el('line', { x1: M.l, x2: M.l, y1: M.t, y2: H - M.b, class: 'axis' }));
     target.appendChild(el('text', { x: (M.l + W - M.r) / 2, y: H - 12, class: 'label', 'text-anchor': 'middle' }, xlabel));
@@ -148,7 +158,8 @@
       nn.push([rho, 0.5 * rho * (1 + e) - a]); pp.push([rho, 0.5 * rho * (1 - e) - a]); np.push([rho, a]);
       et.push([rho, e]); up.push([rho, ups]);
     }
-    var xr = [conv(mnuc * f.ncc), conv(mnuc * nMax)], markX = conv(mnuc * n0);
+    var xr = [conv(mnuc * f.ncc), conv(mnuc * nMax)], nmu = muonOnset(f),
+        markX = [{ x: conv(mnuc * nmu), sub: 'μ', left: true }, { x: conv(mnuc * n0), sub: '0' }];
     var all = [].concat(nn, pp, np).map(function (p) { return p[1]; }).concat([0]);
     var y0 = Math.min.apply(null, all), y1 = Math.max.apply(null, all), pad = (y1 - y0) * 0.08;
     plot(svg, 640, 380, { l: 70, r: 20, t: 20, b: 56 }, xr, [y0 < 0 ? y0 - 2.6 * pad : 0, y1 + pad],
@@ -168,7 +179,7 @@
 
     var es = eta(f, n0), u0 = upsilon(f, n0), yp = (1 - es) / 2, rat = 0.25 * (1 - es * es) * (1 - u0) / yp;
     readout.innerHTML = 'With ' + name + ', the core begins at n<sub>cc</sub> = ' + f.ncc.toFixed(4) + ' fm⁻³ (ρ<sub>cc</sub> ≈ ' +
-      fmt(+conv(mnuc * f.ncc).toPrecision(3)) + (checked(unitIn, 'cgs') === 'cgs' ? ' × ' : ' ') + unitLabel() + '). At saturation density n<sub>0</sub>, the proton fraction is Y<sub>p</sub> = ' +
+      fmt(+conv(mnuc * f.ncc).toPrecision(3)) + (checked(unitIn, 'cgs') === 'cgs' ? ' × ' : ' ') + unitLabel() + '), and muons appear at n<sub>μ</sub> = ' + nmu.toFixed(3) + ' fm⁻³ (dotted lines mark n<sub>μ</sub> and n<sub>0</sub>). At saturation density n<sub>0</sub>, the proton fraction is Y<sub>p</sub> = ' +
       yp.toFixed(3) + ' (η = ' + es.toFixed(3) + ') and Υ = ' + u0.toFixed(3) + ' (isovector effective mass m*<sub>v</sub>/m = ' + (1 / u0).toFixed(2) + '). With the protons at rest, a neutron superflow <i>V</i><sub>n</sub> then drives a proton mass current ' +
       'ρ<sub>pn</sub><i>V</i><sub>n</sub> = <strong>' + rat.toFixed(3) + '</strong> × ρ<sub>p</sub><i>V</i><sub>n</sub> (negative: the protons flow backwards).';
     readout.innerHTML += '<br><span class="src">Proton fraction and n<sub>cc</sub> from ' + (f.p ? SRC.pearson : SRC.potekhin) +
