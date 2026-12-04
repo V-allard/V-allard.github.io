@@ -46,3 +46,4 @@ nav:
 exclude:
   - pages/backup
   - README.md
+  - scripts
