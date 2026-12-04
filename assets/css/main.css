@@ -280,6 +280,8 @@ figcaption strong { color: var(--ink); }
   margin-top: 0.2rem;
 }
 .entry-meta em { color: var(--ink); font-style: normal; }
+.entry-summary { display: block; margin-top: 0.5rem; font-size: 0.95rem; line-height: 1.6; }
+.entry-contribution { display: block; margin-top: 0.35rem; font-size: 0.85rem; color: var(--muted); font-style: italic; }
 .entry-date {
   display: block;
   font-family: var(--sans);
