@@ -281,6 +281,11 @@ figcaption strong { color: var(--ink); }
 }
 .entry-meta em { color: var(--ink); font-style: normal; }
 .entry-summary { display: block; margin-top: 0.5rem; font-size: 0.95rem; line-height: 1.6; }
+/* Sélection : illustration à gauche, texte à droite */
+.entries.selected > li { display: grid; grid-template-columns: 180px 1fr; column-gap: 1.4rem; align-items: start; }
+.entries.selected > li > :not(.entry-illu) { grid-column: 2; }
+.entries.selected .entry-illu { grid-column: 1; grid-row: 1 / span 7; margin: 0.25rem 0 0; }
+.entries.selected .entry-illu img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .entry-contribution { display: block; margin-top: 0.35rem; font-size: 0.85rem; color: var(--muted); font-style: italic; }
 .entry-date {
   display: block;
@@ -499,6 +504,9 @@ a.zoom:focus-visible { outline: none; }
   h2 { font-size: 1.3rem; }
   .lede { font-size: 1.15rem; }
   .stats { gap: 1.5rem; }
+  .entries.selected > li { grid-template-columns: 1fr; }
+  .entries.selected > li > :not(.entry-illu), .entries.selected .entry-illu { grid-column: 1; grid-row: auto; }
+  .entries.selected .entry-illu { margin: 0 0 0.75rem; max-width: 320px; }
   .profile-grid { grid-template-columns: 1fr; gap: 1rem; }
   /* sur mobile : liste compacte, vignette à gauche */
   .work-grid { grid-template-columns: 1fr; gap: 1rem; }
