@@ -2,8 +2,27 @@
 layout: default
 ---
 
-<p class="lede">My name is Valentin; I am a <strong>theoretical nuclear astrophysicist</strong>, currently occupying a position as an assistant professor at <a href="https://www.yonsei.ac.kr/sc/index.do">Yonsei University</a>.
-My research lies at the intersection of <strong>theoretical nuclear physics</strong>, <strong>astrophysics</strong>, <strong>cold matter</strong>, and <strong>computational modeling</strong>.</p>
+<p class="lede">I am a theoretical physicist working where <strong>nuclear physics</strong>, <strong>astrophysics</strong> and the physics of <strong>ultracold atoms</strong> meet. I study how superfluids behave when they flow, from the interior of <strong>neutron stars</strong> to quantum gases in the laboratory. I am based at <a href="https://www.yonsei.ac.kr/sc/index.do">Yonsei University</a> in Seoul.</p>
+
+<section class="profile" aria-labelledby="profile-title">
+  <h2 id="profile-title">Three fields, one question</h2>
+  <p>Superfluidity in neutron stars sits at the crossroads of communities that rarely work together. My research draws on all three:</p>
+  <dl class="profile-grid">
+    <div>
+      <dt>Nuclear physics</dt>
+      <dd>Microscopic theory of nuclear superfluids within time-dependent nuclear energy-density functional theory.</dd>
+    </div>
+    <div>
+      <dt>Astrophysics</dt>
+      <dd>Superfluid hydrodynamics and cooling of neutron stars, confronted with X-ray observations of accreting neutron stars.</dd>
+    </div>
+    <div>
+      <dt>Cold atoms and condensed matter</dt>
+      <dd>Time-dependent simulations of Fermi superfluids, and the physics shared with ultracold gases and current-carrying superconductors.</dd>
+    </div>
+  </dl>
+  <p>This combination is uncommon. It lets me ask the same question, <em>how stable is a flowing superfluid?</em>, in systems ranging from neutron stars to laboratory gases.</p>
+</section>
 
 <section class="selected-work" aria-labelledby="selected-work-title">
   <h2 id="selected-work-title">Selected work</h2>
@@ -34,27 +53,26 @@ My research lies at the intersection of <strong>theoretical nuclear physics</str
 </section>
 
 <nav class="research-nav" aria-label="Research topics">
-  <a href="#neutron-stars">Superfluid neutron stars</a>
-  <a href="#gapless">The gapless regime</a>
+  <a href="#neutron-stars">Neutron-star superfluids</a>
+  <a href="#gapless">Gapless superfluidity and cooling</a>
   <a href="#stability">Is it stable?</a>
-  <a href="#superheavy">Superheavy elements</a>
+  <a href="#expertise">Expertise</a>
+  <a href="#background">Background</a>
 </nav>
 
 <h2 id="neutron-stars">Superfluidity in neutron stars</h2>
 
-<p>I am particularly interested in <strong>neutron stars</strong>, the cold, compact stellar remnants formed in the aftermath of gravitational core-collapse supernovae.
-In such extreme environments, ultra-dense nuclear matter is expected to undergo a variety of <strong>quantum phase transitions</strong>, some of which have analogues in terrestrial laboratories.
-Just like electrons in conventional superconductors, free neutrons in the inner crust and outer core of neutron stars are predicted to form Bardeen–Cooper–Schrieffer (BCS) superfluid condensates of Cooper pairs.</p>
+<p>Neutron stars are the cold, compact remnants of core-collapse supernovae. Within days of their birth, they cool well below the temperature at which their matter becomes superfluid: just like electrons in conventional superconductors, free neutrons in the inner crust and outer core form Bardeen–Cooper–Schrieffer (BCS) condensates of Cooper pairs, while protons in the core become superconducting.</p>
 
-<p>My work focuses on the dynamical and thermal properties of these <strong>nuclear superfluid phases</strong> in this astrophysical context (inhomogeneous neutron superfluid in the crust to the <strong>neutron–proton mixture</strong> in the core).
-These phases are believed to play a crucial role in various astrophysical phenomena involving neutron stars, including <strong>pulsar glitches</strong>, <strong>neutron-star cooling</strong>, asteroseismology, gravitational-wave emission, and neutron-star mergers.
-In my research, I model those nuclear superfluid phases within the <strong>self-consistent time-dependent nuclear energy-density functional theory</strong> (NEDFT), a unified framework that treats nuclear matter, nuclear structure, and cold astrophysical environments on the same footing, incorporating as much nuclear physics as possible while remaining computationally tractable.</p>
+<p>The neutron superfluid can flow relative to the rest of the star. It rotates by forming <strong>quantized vortices</strong>, which can pin to the nuclear clusters of the crust: in accreting neutron stars, the crust is spun up while the superfluid lags behind, and a relative flow, or <strong>superflow</strong>, builds up. Similar flows are expected between neutrons and protons in the core.
+I study the dynamical and thermal properties of these flowing nuclear superfluids, which play a role in <strong>pulsar glitches</strong>, <strong>neutron-star cooling</strong>, stellar oscillations, gravitational-wave emission and neutron-star mergers.
+I model them within the <strong>self-consistent time-dependent nuclear energy-density functional theory</strong> (NEDFT), a framework that treats nuclear matter, nuclear structure and cold astrophysical environments on the same footing.</p>
 
-<h2 id="gapless">The gapless regime</h2>
+<h2 id="gapless">Gapless superfluidity and the cooling of accreting neutron stars</h2>
 
-<p>Within this framework, we have shown the existence of a dynamical superfluid state known as the “<strong>gapless regime</strong>”, in which superfluidity persists even though the quasiparticle excitation spectrum has no gap.
-Sustained by the pinning of <strong>quantized vortices</strong> in the crust, this state strongly modifies the thermal properties and the dynamics of neutron stars.
-Observations of the late-time cooling of <strong>transiently accreting neutron stars</strong> have recently provided circumstantial evidence for such a gapless state in their crust.</p>
+<p>Within this framework, we have shown that superfluidity persists even when the superflow exceeds Landau's critical velocity, up to about 36% above it. In this “<strong>gapless regime</strong>”, the energy gap vanishes while the matter remains superfluid, and its specific heat becomes comparable to that of normal matter.</p>
+
+<p>This changes how the crust of an accreting neutron star cools down after an outburst. Standard cooling models of <strong>KS 1731-260</strong> and <strong>MXB 1659-29</strong> could fit the observations only by suppressing neutron superfluidity deep in the crust, in contradiction with microscopic calculations. Taking gapless superfluidity into account, we obtained good fits to the data for both sources, with neutron pairing computed from modern many-body methods.</p>
 
 <h2 id="stability">Is the gapless regime stable?</h2>
 
@@ -64,15 +82,29 @@ Importantly, this threshold on the superfluid velocity is not expected to affect
 For higher superflows, the superfluid becomes unstable; the nature of this instability remains open, but we conjecture that it proceeds through the nucleation of <strong>quantized vortices</strong>, which could trigger pulsar glitches and perhaps explain the puzzling “antiglitches” observed in PSR B0549−69.
 However, this analysis assumes homogeneous matter, and accounting for the nuclear lattice of the crust is the natural next step.</p>
 
-<h2 id="superheavy">Superheavy elements and current work</h2>
+<p>This question is not specific to neutron stars. Ultracold Fermi gases near the unitary regime share many properties with dilute neutron matter and can be studied in the laboratory, and current-carrying superconductors raise the same issue. Bringing these communities together is the aim of the COST Action <a href="https://www.cost.eu/actions/CA24139/">SCALES</a> (Superfluid Condensates in Astrophysics and Laboratory Experiments), of which I am a member.</p>
 
-<p>From 2024 to 2026, I worked with Prof. Piotr Magierski on the role of nuclear pairing in <strong>superheavy-element</strong> production, through systematic time-dependent simulations of collisions between <sup>48</sup>Ca+<sup>250</sup>Cf and <sup>124</sup>Sn+<sup>178</sup>Yb using the framework of NEDFT via the <em>LISE</em> package, which numerically solves the 3D time-dependent <strong>Hartree–Fock–Bogoliubov equations</strong> on a spatial lattice and without symmetry restrictions.
-Since 2026, I have been working with Dr. Yeunhwan Lim and his group on the properties of neutron stars and the superfluidity of nuclear matter.</p>
+<h2 id="expertise">Expertise</h2>
 
-<p>On this website, you will find my <a href="/publications/">publications</a>, the slides of all my <a href="/talks/">presentations</a> since 2020, and my complete <a href="/cv/">Curriculum Vitae</a>.</p>
+<p>My work goes from formal theory all the way to the inputs of astrophysical models: I derive the equations, solve them, and deliver microscopic quantities ready to be used in macroscopic simulations of superfluid neutron stars.</p>
+
+<ul class="expertise">
+  <li><strong>From formalism to microscopic inputs.</strong> Within time-dependent nuclear energy-density functional theory, I derived (quasi-)analytical expressions for neutron–proton superfluid mixtures at finite temperature and with arbitrary currents: entrainment matrix, chemical potentials, order parameters, specific heat and normal-fluid fraction. In rescaled variables, they reduce to a few one-dimensional integrals and reveal universal behaviours.</li>
+  <li><strong>From microscopic inputs to observations.</strong> These quantities feed multifluid models and cooling simulations of neutron stars. I have run crust-cooling simulations with Crustcool and compared them with X-ray observations using Markov chain Monte Carlo.</li>
+  <li><strong>Computing.</strong> My own Python codes, and time-dependent simulations of Fermi superfluids on the LUMI supercomputer.</li>
+  <li><strong>Scientific illustration.</strong> Vector illustrations drawn in Inkscape for papers, talks and outreach (<a href="/graphics/">see the gallery</a>).</li>
+</ul>
+
+<h2 id="background">Background</h2>
+
+<p>I obtained my PhD at the <strong>Université libre de Bruxelles</strong> in 2024, in the group of N. Chamel and S. Goriely.
+From September 2024 to December 2025, I was a postdoctoral researcher at the <strong>Warsaw University of Technology</strong>, in the group of G. Wlazłowski and P. Magierski. There, I studied the role of nuclear pairing in <strong>superheavy-element</strong> production through time-dependent simulations of <sup>48</sup>Ca+<sup>250</sup>Cf and <sup>124</sup>Sn+<sup>178</sup>Yb collisions with the <em>LISE</em> package, which solves the 3D time-dependent <strong>Hartree–Fock–Bogoliubov equations</strong> on a spatial lattice without symmetry restrictions, and I learned the time-dependent simulations of Fermi superfluids used for ultracold gases.
+Since January 2026, I have been at <strong>Yonsei University</strong>, in the nuclear astrophysics group of Yeunhwan Lim.</p>
+
+<p>On this website, you will find my <a href="/publications/">publications</a>, my <a href="/talks/">talks</a> since 2020, and my complete <a href="/cv/">Curriculum Vitae</a>.</p>
 
 <div class="button-row">
   <a class="button" href="/publications/">Publications</a>
-  <a class="button" href="/talks/">Talks &amp; slides</a>
+  <a class="button" href="/talks/">Talks</a>
   <a class="button" href="/assets/AllardValentinCV_github.pdf">Download CV (PDF)</a>
 </div>
