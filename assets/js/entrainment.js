@@ -18,6 +18,8 @@
      dE/dX1 = -1/8 t1 (1/2 + x1) + 1/8 t2 (1/2 + x2) - 1/8 t4 (1/2 + x4) n^beta + 1/8 t5 (1/2 + x5) n^gamma,
      m/m_v = (m/m_n - (n_n/n_p) m/m_p)(1 - n_n/n_p)^-1 = 1 + (2 rho/hbar^2)(dE/dX0 - dE/dX1).
    Contrôle : masse effective isoscalaire M*_s / M = 0.80 à n0 pour les sept fonctionnelles.
+   - SLy4, LNS : pas d'ajustement publié ; Y_e, Y_mu tabulés par scripts/beta_equilibrium.py (équilibre bêta npe(mu)
+     avec la fonctionnelle de Skyrme, électrons et muons relativistes avec échange), interpolés linéairement.
    Densité de transition croûte-cœur n_cc : Table 7 de Potekhin 2013, Table 14 de Pearson 2018.  */
 (function () {
   var mp = 938.272046, mn = 939.565379;            // MeV
@@ -43,13 +45,24 @@
     BSk25: { ncc: 0.0855534, p: [0.0164, 0.410, 4.471, 3.89, 17.64, -0.517, 4],
              sk: [431.0926664779080, 1e-5, 0.1113660804132826, -0.1387470051512829e9, -200, 2, 0.5, -150, -11, 1 / 12] },
     BSk26: { ncc: 0.0849477, p: [-0.0064, 0.690, 0.6074, 28.11, 2.455, 0.344, 4.6],
-             sk: [439.5362910276484, 1e-5, -0.4049611465827575, -0.1147700505024855e9, -100, -3, 1 / 6, -120, -11, 1 / 12] }
+             sk: [439.5362910276484, 1e-5, -0.4049611465827575, -0.1147700505024855e9, -100, -3, 1 / 6, -120, -11, 1 / 12] },
+    // Skyrme standards (t4 = t5 = 0) : composition calculée par scripts/beta_equilibrium.py (_data/beta_eq.json)
+    SLy4:  { ncc: 0.080, tab: 'SLy4', src: 'sly4', sk: [486.82, -546.39, -0.344, -1.0, 0, 0, 1, 0, 0, 1] },
+    LNS:   { ncc: 0.077, tab: 'LNS',  src: 'lns',  sk: [266.735, -337.135, 0.65845, -0.95382, 0, 0, 1, 0, 0, 1] }
   };
+  var BETA = {};
+  try { BETA = JSON.parse(document.getElementById('beta-eq').textContent); } catch (err) { BETA = {}; }
+  function tabFrac(f, key, n) {                    // interpolation linéaire dans la table d'équilibre bêta
+    var t = BETA[f.tab], arr = t[key], x = (n - t.ncc) / t.dn, i = Math.max(0, Math.min(arr.length - 2, Math.floor(x))), w = x - i;
+    return arr[i] * (1 - w) + arr[i + 1] * w;
+  }
   var SRC = {
     potekhin: '<a href="https://arxiv.org/abs/1310.0049">Potekhin et al., A&amp;A 560, A48 (2013)</a>',
     pearson: '<a href="https://doi.org/10.1093/mnras/sty2413">Pearson et al., MNRAS 481, 2994 (2018)</a>',
     gcp10: '<a href="https://doi.org/10.1103/PhysRevC.82.035804">Goriely et al., PRC 82, 035804 (2010)</a>',
-    gcp13: '<a href="https://doi.org/10.1103/PhysRevC.88.024308">Goriely et al., PRC 88, 024308 (2013)</a>'
+    gcp13: '<a href="https://doi.org/10.1103/PhysRevC.88.024308">Goriely et al., PRC 88, 024308 (2013)</a>',
+    sly4: '<a href="https://doi.org/10.1016/S0375-9474(98)00180-8">Chabanat et al., Nucl. Phys. A 635, 231 (1998)</a>',
+    lns: '<a href="https://doi.org/10.1103/PhysRevC.73.014313">Cao et al., PRC 73, 014313 (2006)</a>'
   };
   function fracFit(q, n) {
     var y = (q[0] + q[1] * n + q[2] * Math.pow(n, 4)) / (1 + q[3] * Math.pow(n, 1.5) + q[4] * Math.pow(n, 4)) * Math.exp(-q[5] * Math.pow(n, 5));
@@ -65,15 +78,18 @@
     return d > 0 ? Math.pow(ME / HBARC, 3) * Math.pow(d, 1.5) / (3 * Math.PI * Math.PI) / n : 0;
   }
   function muonFraction(f, n) {
+    if (f.tab) return tabFrac(f, 'ymu', n);
     return f.p ? ymuExact(yeFit(f.p, n), n) : fracFit(f.mu, n);
   }
   function muonOnset(f) {                          // n_mu : premier n où Y_mu > 0 (bissection)
+    if (f.tab) return BETA[f.tab].nmu;
     var a = f.ncc, b = 0.4;
     if (muonFraction(f, a) > 0) return a;
     for (var i = 0; i < 60; i++) { var c = 0.5 * (a + b); if (muonFraction(f, c) > 0) b = c; else a = c; }
     return b;
   }
   function protonFraction(f, n) {
+    if (f.tab) return tabFrac(f, 'ye', n) + tabFrac(f, 'ymu', n);
     if (f.p) { var ye = yeFit(f.p, n); return ye + ymuExact(ye, n); }
     return fracFit(f.e, n) + fracFit(f.mu, n);
   }
@@ -102,6 +118,19 @@
     var t = [], v = Math.ceil(min / step - 1e-9) * step;
     for (; v <= max + 1e-9; v += step) t.push(+v.toFixed(10));
     return t;
+  }
+  /* Sous-graduations : 5 intervalles (pas 1, 2.5, 5) ou 4 (pas 2) entre deux graduations principales */
+  function minorTicks(major, lo, hi) {
+    if (major.length < 2) return [];
+    var step = major[1] - major[0], m = step / Math.pow(10, Math.floor(Math.log10(step) + 1e-9));
+    var sub = Math.abs(m - 2) < 1e-6 ? 4 : 5, d = step / sub, out = [];
+    for (var v = major[0] - step; v <= hi + 1e-9; v += d) {
+      var w = +v.toFixed(10);
+      if (w < lo - 1e-9 || w > hi + 1e-9) continue;
+      if (major.some(function (t) { return Math.abs(t - w) < d * 1e-3; })) continue;
+      out.push(w);
+    }
+    return out;
   }
   function fmt(t) { return Math.abs(t) < 1e-12 ? '0' : (+t.toPrecision(4)).toString(); }
   function el(name, attrs, text) {
@@ -158,9 +187,13 @@
     xt.forEach(function (t) { panels.forEach(function (P) { svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: P.top, y2: P.top + P.h, class: 'grid' })); }); });
     panels.forEach(function (P) {
       P.sy = function (v) { return P.top + P.h - (v - P.yr[0]) / (P.yr[1] - P.yr[0]) * P.h; };
-      niceTicks(P.yr[0], P.yr[1], Math.max(3, Math.floor(P.h / 42))).forEach(function (t) {
+      var yt = niceTicks(P.yr[0], P.yr[1], Math.max(3, Math.floor(P.h / 42)));
+      minorTicks(yt, P.yr[0], P.yr[1]).forEach(function (t) {
+        svg.appendChild(el('line', { x1: M.l - 3, x2: M.l, y1: P.sy(t), y2: P.sy(t), class: 'axis minor' }));
+      });
+      yt.forEach(function (t) {
         svg.appendChild(el('line', { x1: M.l, x2: W - M.r, y1: P.sy(t), y2: P.sy(t), class: Math.abs(t) < 1e-12 ? 'zero' : 'grid' }));
-        svg.appendChild(el('line', { x1: M.l - 4, x2: M.l, y1: P.sy(t), y2: P.sy(t), class: 'axis' }));
+        svg.appendChild(el('line', { x1: M.l - 5, x2: M.l, y1: P.sy(t), y2: P.sy(t), class: 'axis' }));
         svg.appendChild(el('text', { x: M.l - 8, y: P.sy(t) + 4, class: 'tick', 'text-anchor': 'end' }, fmt(t)));
       });
       svg.appendChild(el('line', { x1: M.l, x2: M.l, y1: P.top, y2: P.top + P.h, class: 'axis' }));
@@ -176,6 +209,10 @@
       });
     });
     // graduations de l'axe des densités, en bas seulement, avec la valeur de départ rho_cc
+    minorTicks(xt, xr[0], xr[1]).forEach(function (t) {
+      if (sx(t) - sx(xr[0]) < 6) return;          // trop près du repère rho_cc
+      svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: plotBottom, y2: plotBottom + 3, class: 'axis minor' }));
+    });
     xt.forEach(function (t) {
       svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: plotBottom, y2: plotBottom + 5, class: 'axis' }));
       svg.appendChild(el('text', { x: sx(t), y: plotBottom + 19, class: 'tick', 'text-anchor': 'middle' }, fmt(t)));
@@ -205,8 +242,10 @@
       fmt(+conv(mnuc * f.ncc).toPrecision(3)) + (isCgs() ? ' × ' : ' ') + unitLabel() + '), and muons appear at n<sub>μ</sub> = ' + nmu.toFixed(3) + ' fm⁻³ (dotted lines mark n<sub>μ</sub> and n<sub>0</sub>). At saturation density n<sub>0</sub>, the proton fraction is Y<sub>p</sub> = ' +
       yp.toFixed(3) + ' (η = ' + es.toFixed(3) + '), and the inverse isovector effective mass is m/m*<sub>v</sub> = ' + u0.toFixed(3) + ' (m*<sub>v</sub>/m = ' + (1 / u0).toFixed(2) + '). With the protons at rest, a neutron superflow <i>V</i><sub>n</sub> then drives a proton mass current ' +
       'ρ<sub>pn</sub><i>V</i><sub>n</sub> = <strong>' + rat.toFixed(3) + '</strong> × ρ<sub>p</sub><i>V</i><sub>n</sub> (negative: the protons flow backwards).';
-    readout.innerHTML += '<br><span class="src">Proton fraction and n<sub>cc</sub> from ' + (f.p ? SRC.pearson : SRC.potekhin) +
-      '; Skyrme parameters for m/m*<sub>v</sub> from ' + (f.p ? SRC.gcp13 : SRC.gcp10) + '.</span>';
+    readout.innerHTML += '<br><span class="src">' + (f.tab
+      ? 'Proton fraction computed here from beta equilibrium with the ' + name + ' functional (' + SRC[f.src] + '); see below.'
+      : 'Proton fraction and n<sub>cc</sub> from ' + (f.p ? SRC.pearson : SRC.potekhin) +
+        '; Skyrme parameters for m/m*<sub>v</sub> from ' + (f.p ? SRC.gcp13 : SRC.gcp10) + '.') + '</span>';
     tip.hidden = true;
   }
 
