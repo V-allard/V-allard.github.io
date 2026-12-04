@@ -392,6 +392,30 @@ a.zoom:focus-visible { outline: none; }
   .lightbox { padding-bottom: 4.5rem; }
 }
 
+/* ---------- Module interactif (page Explore) ---------- */
+
+.app { margin: 1.5rem 0 2rem; padding: 1.25rem; border: 1px solid var(--rule); border-radius: 10px; }
+.app .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1.5rem; align-items: center; margin-bottom: 1rem; }
+.app .controls label { font-size: 0.9rem; }
+.app .controls output { font-weight: 500; color: var(--link); margin-left: 0.3rem; }
+.app input[type="range"] { width: 100%; accent-color: var(--star, #4b57c8); }
+.app .units { grid-column: 1 / -1; display: flex; gap: 1.25rem; border: 0; padding: 0; margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.app .units legend { float: left; margin-right: 0.75rem; }
+.app svg.plot { display: block; width: 100%; height: auto; }
+.app .grid { stroke: var(--rule); stroke-width: 1; }
+.app .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.app .axis { stroke: var(--ink); stroke-width: 1.2; }
+.app .tick { fill: var(--muted); font-size: 12px; font-family: var(--sans); }
+.app .label { fill: var(--ink); font-size: 13px; font-family: var(--sans); }
+.app .curve { stroke-width: 3; stroke-linecap: round; }
+.app .clabel { font-size: 14px; font-family: var(--sans); font-weight: 500; }
+.app .c-nn { stroke: var(--star, #4b57c8); fill: var(--star, #4b57c8); }
+.app .c-pp { stroke: #e0a03c; fill: #c9852a; }
+.app .c-np { stroke: var(--muted); fill: var(--muted); }
+.app .readout { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--muted); }
+.eq { padding: 0.9rem 1.1rem; background: var(--tag-bg); border-radius: 8px; line-height: 1.9; }
+@media (max-width: 680px) { .app .controls { grid-template-columns: 1fr; } }
+
 /* ---------- 404 ---------- */
 
 .notfound { padding-top: 1rem; }
