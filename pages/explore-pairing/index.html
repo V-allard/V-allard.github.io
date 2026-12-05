@@ -2,6 +2,7 @@
 layout: default
 title: Interactive pairing gap with superflow
 permalink: /explore/pairing/
+katex: true
 description: "Interactive plot of the 1S0 pairing gap and of the generalised Yosida function of a nucleon superfluid carrying a flow, from Allard & Chamel, Universe 7, 470 (2021)."
 ---
 
@@ -25,12 +26,12 @@ description: "Interactive plot of the 1S0 pairing gap and of the generalised Yos
 </div>
 
 <h2>Equations</h2>
-<p>The species q (neutrons or protons) is described with reduced variables: the temperature T̃<sub>q</sub> = T/T<sub>cq</sub><sup>(0)</sup>, where T<sub>cq</sub><sup>(0)</sup> is the critical temperature without flow, and the effective superfluid velocity Ṽ<sub>q</sub> = V<sub>q</sub>/V<sub>cq</sub><sup>(0)</sup>, where V<sub>cq</sub><sup>(0)</sup> is the velocity that destroys superfluidity at zero temperature. The gap is measured in units of its value Δ<sub>q</sub><sup>(0)</sup> at zero temperature and without flow. With Ẽ<sub>y</sub><sup>(q)</sup> = [y² + (Δ<sub>q</sub>/Δ<sub>q</sub><sup>(0)</sup>)²]<sup>1/2</sup> (Eq. 68), the gap obeys (Eq. 66)</p>
-<p class="eq">log(Δ<sub>q</sub>/Δ<sub>q</sub><sup>(0)</sup>) ≈ (2/π) e<sup>γ−1</sup> (T̃<sub>q</sub>/Ṽ<sub>q</sub>) ∫<sub>0</sub><sup>∞</sup> (dy/Ẽ<sub>y</sub><sup>(q)</sup>) log{[1 + e<sup>−πe<sup>−γ</sup>(Ẽ<sub>y</sub><sup>(q)</sup> + eṼ<sub>q</sub>/2)/T̃<sub>q</sub></sup>] / [1 + e<sup>−πe<sup>−γ</sup>(Ẽ<sub>y</sub><sup>(q)</sup> − eṼ<sub>q</sub>/2)/T̃<sub>q</sub></sup>]},</p>
-<p>where γ is the Euler–Mascheroni constant and e is Euler's number. The function 𝒴<sub>q</sub> (Φ<sub>q</sub> in the paper) is given by Eq. (67):</p>
-<p class="eq">𝒴<sub>q</sub> = (12/π) e<sup>γ−2</sup> (T̃<sub>q</sub>/Ṽ<sub>q</sub><sup>2</sup>) ∫<sub>0</sub><sup>∞</sup> dy log{[1 + e<sup>−x<sub>−</sub></sup>][1 + e<sup>−x<sub>+</sub></sup>]}<br>
-&nbsp;&nbsp;+ (24/π²) e<sup>2γ−3</sup> (T̃<sub>q</sub><sup>2</sup>/Ṽ<sub>q</sub><sup>3</sup>) ∫<sub>0</sub><sup>∞</sup> dy [Li<sub>2</sub>(−e<sup>−x<sub>−</sub></sup>) − Li<sub>2</sub>(−e<sup>−x<sub>+</sub></sup>)],</p>
-<p>with x<sub>±</sub> = πe<sup>−γ</sup>(Ẽ<sub>y</sub><sup>(q)</sup> ± eṼ<sub>q</sub>/2)/T̃<sub>q</sub> and Li<sub>2</sub> the dilogarithm.</p>
+<p>The species q (neutrons or protons) is described with reduced variables: the temperature T̃<sub>q</sub> = T/T<sub>cq</sub><sup>(0)</sup>, where T<sub>cq</sub><sup>(0)</sup> is the critical temperature without flow, and the effective superfluid velocity Ṽ<sub>q</sub> = V<sub>q</sub>/V<sub>cq</sub><sup>(0)</sup>, where V<sub>cq</sub><sup>(0)</sup> is the velocity that destroys superfluidity at zero temperature. The gap is measured in units of its value Δ<sub>q</sub><sup>(0)</sup> at zero temperature and without flow. The gap obeys Eq. (66), written here with the shorthand x<sub>±</sub>:</p>
+{% include eq/pairing-gap.html %}
+<p>where γ is the Euler–Mascheroni constant, e is Euler's number, and (with Eq. 68)</p>
+{% include eq/pairing-x.html %}
+<p>The function 𝒴<sub>q</sub> (Φ<sub>q</sub> in the paper) is given by Eq. (67), where Li<sub>2</sub> is the dilogarithm:</p>
+{% include eq/pairing-yosida.html %}
 
 <h2>How the curves are computed</h2>
 <p>For each velocity, Eq. (66) is solved for the largest solution Δ<sub>q</sub>/Δ<sub>q</sub><sup>(0)</sup> &gt; 0; when there is none, the superfluid has been destroyed and Δ<sub>q</sub> = 0, 𝒴<sub>q</sub> = 1. Since the derivative of Li<sub>2</sub>(−e<sup>−x</sup>) is log(1 + e<sup>−x</sup>), the two terms of Eq. (67) are combined before integrating; this avoids the large cancellation between them at small velocities. The integrals are computed by Gauss–Legendre quadrature, with a finer grid where the integrands vary on the scale of the temperature. For display, the curves at T̃<sub>q</sub> = 0 are those computed at T̃<sub>q</sub> = 0.01, and the values at Ṽ<sub>q</sub> = 0 are those at Ṽ<sub>q</sub> = 0.01; the differences would not be visible. As checks, at vanishing flow the curves reproduce the BCS gap and the Yosida function at the same temperature, and at zero temperature the gap stays at its full value up to the Landau velocity Ṽ<sub>q</sub> = 2/e ≈ 0.736 (dotted line V<sub>L</sub>, shown at zero temperature only, where it is defined) before falling to zero at Ṽ<sub>q</sub> = 1. The dotted line V<sub>c</sub>(T) marks the velocity at which the flow destroys superfluidity at the chosen temperature; the gap vanishes continuously there.</p>
