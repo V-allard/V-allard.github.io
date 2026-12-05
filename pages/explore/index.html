@@ -2,6 +2,7 @@
 layout: default
 title: Interactive entrainment matrix
 permalink: /explore/
+katex: true
 description: "Interactive plot of the neutron–proton entrainment matrix in neutron-star cores, from Chamel & Allard, Phys. Rev. C 100, 065801 (2019)."
 ---
 
@@ -55,10 +56,8 @@ description: "Interactive plot of the neutron–proton entrainment matrix in neu
 
 <h2>Equations</h2>
 <p>For a neutron–proton superfluid mixture at low temperature, the entrainment matrix takes the form (Eqs. 42–44 of the paper below):</p>
-<p class="eq">ρ<sub>nn</sub> = ½ ρ (1 + η) − ¼ ρ (1 − η²)(1 − Υ)<br>
-ρ<sub>pp</sub> = ½ ρ (1 − η) − ¼ ρ (1 − η²)(1 − Υ)<br>
-ρ<sub>np</sub> = ρ<sub>pn</sub> = ¼ ρ (1 − η²)(1 − Υ)</p>
-<p>Here ρ ≈ m<sub>nuc</sub> n is the baryon mass density, plotted across the core, from the crust–core transition ρ<sub>cc</sub> = m<sub>nuc</sub> n<sub>cc</sub> up to 4 m<sub>nuc</sub> n<sub>0</sub>, where n<sub>0</sub> = 0.16 fm⁻³ is the nuclear saturation density (dotted line). Υ is the dimensionless determinant of the entrainment matrix, which coincides with the inverse of the isovector effective mass.</p>
+{% include eq/entrainment-matrix.html %}
+<p>Here ρ ≈ m<sub>nuc</sub> n is the baryon mass density, plotted across the core, from the crust–core transition ρ<sub>cc</sub> = m<sub>nuc</sub> n<sub>cc</sub> up to 4 m<sub>nuc</sub> n<sub>0</sub>, where n<sub>0</sub> = 0.16 fm⁻³ is the nuclear saturation density (dotted line). {% include eq/upsilon-inline.html %} is the dimensionless determinant of the entrainment matrix, which coincides with the inverse of the isovector effective mass.</p>
 
 <p>The asymmetry parameter η = (n<sub>n</sub> − n<sub>p</sub>)/n = 1 − 2Y<sub>p</sub> follows from the composition of beta-equilibrated matter. The proton fraction is obtained from charge neutrality, Y<sub>p</sub> = Y<sub>e</sub> + Y<sub>μ</sub>, for each functional:</p>
 <ul>
@@ -70,14 +69,12 @@ description: "Interactive plot of the neutron–proton entrainment matrix in neu
 
 <h2>Effective masses</h2>
 <p>For a Skyrme-type functional, the effective mass of nucleon species q (n or p) is given by</p>
-<p class="eq">m / m*<sub>q</sub> = 1 + (2ρ/ħ²)(δE/δX<sub>0</sub> − δE/δX<sub>1</sub>) + (4ρ<sub>q</sub>/ħ²) δE/δX<sub>1</sub>,</p>
+{% include eq/effective-mass-q.html %}
 <p>with ρ = m n, ρ<sub>q</sub> = m n<sub>q</sub>, and coefficients that depend on the parameters of the functional and on the total density n:</p>
-<p class="eq">δE/δX<sub>0</sub> = <sup>3</sup>⁄<sub>16</sub> t<sub>1</sub> + ¼ t<sub>2</sub>(<sup>5</sup>⁄<sub>4</sub> + x<sub>2</sub>) + <sup>3</sup>⁄<sub>16</sub> t<sub>4</sub> n<sup>β</sup> + ¼ t<sub>5</sub>(<sup>5</sup>⁄<sub>4</sub> + x<sub>5</sub>) n<sup>γ</sup><br>
-δE/δX<sub>1</sub> = −⅛ t<sub>1</sub>(½ + x<sub>1</sub>) + ⅛ t<sub>2</sub>(½ + x<sub>2</sub>) − ⅛ t<sub>4</sub>(½ + x<sub>4</sub>) n<sup>β</sup> + ⅛ t<sub>5</sub>(½ + x<sub>5</sub>) n<sup>γ</sup></p>
+{% include eq/skyrme-derivatives.html %}
 <p>The isovector effective mass then follows from</p>
-<p class="eq">Υ = m / m*<sub>v</sub> = (m/m*<sub>n</sub> − (n<sub>n</sub>/n<sub>p</sub>) m/m*<sub>p</sub>)(1 − n<sub>n</sub>/n<sub>p</sub>)<sup>−1</sup><br>
-&nbsp;&nbsp;= 1 + (2ρ/ħ²)(δE/δX<sub>0</sub> − δE/δX<sub>1</sub>).</p>
-<p>The terms in ρ<sub>q</sub> cancel, so Υ depends on the total density only, not on the composition. The Skyrme parameters of each functional are those of the original fits (BSk19–21: Goriely, Chamel &amp; Pearson 2010; BSk22–26: Goriely, Chamel &amp; Pearson 2013; BSk27*: Goriely, Chamel &amp; Pearson 2013; BSk30–32: Goriely, Chamel &amp; Pearson 2016; SLy4: Chabanat et al. 1998; LNS: Cao et al. 2006; UNEDF0 and UNEDF1: Kortelainen et al. 2010, 2012; Skχm*: Zhang et al. 2018, fitted to chiral effective field theory), with m taken as the mean nucleon mass. As a check, the Brussels–Montreal parameters all give an isoscalar effective mass m*<sub>s</sub>/m = 0.80 at saturation density, the value imposed in their fits; the other functionals give their published values (for instance 0.69 for SLy4 and 0.83 for LNS). For BSk27*, SLy4, LNS, UNEDF0, UNEDF1 and Skχm*, t<sub>4</sub> = t<sub>5</sub> = 0.</p>
+{% include eq/isovector-mass.html %}
+<p>The terms in ρ<sub>q</sub> cancel, so {% include eq/upsilon-inline.html %} depends on the total density only, not on the composition. The Skyrme parameters of each functional are those of the original fits (BSk19–21: Goriely, Chamel &amp; Pearson 2010; BSk22–26: Goriely, Chamel &amp; Pearson 2013; BSk27*: Goriely, Chamel &amp; Pearson 2013; BSk30–32: Goriely, Chamel &amp; Pearson 2016; SLy4: Chabanat et al. 1998; LNS: Cao et al. 2006; UNEDF0 and UNEDF1: Kortelainen et al. 2010, 2012; Skχm*: Zhang et al. 2018, fitted to chiral effective field theory), with m taken as the mean nucleon mass. As a check, the Brussels–Montreal parameters all give an isoscalar effective mass m*<sub>s</sub>/m = 0.80 at saturation density, the value imposed in their fits; the other functionals give their published values (for instance 0.69 for SLy4 and 0.83 for LNS). For BSk27*, SLy4, LNS, UNEDF0, UNEDF1 and Skχm*, t<sub>4</sub> = t<sub>5</sub> = 0.</p>
 
 <p>See also the <a href="/explore/pairing/">interactive pairing gap of a flowing superfluid</a>.</p>
 
