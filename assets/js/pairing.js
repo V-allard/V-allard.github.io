@@ -36,11 +36,11 @@
 
   /* Découpage de [0, ymax] : panneaux fins (largeur ~ T/a) autour de E = eV/2, où L(u - b) varie vite */
   function panels(d, T, V) {
-    var eb = EU * V / 2, w = T / A, Emax = eb + 45 * w + 0.5;
+    var eb = EU * V / 2, w = T / A, Emax = eb + 40 * w + 0.5;
     var ymax = Math.sqrt(Math.max(Emax * Emax - d * d, 1e-12)), cuts = [0];
     var ys = eb > d ? Math.sqrt(eb * eb - d * d) : 0, lo = Math.max(0, ys - 25 * w), hi = Math.min(ymax, ys + 25 * w);
     function fill(a, b, h) { var n = Math.max(1, Math.ceil((b - a) / h)); for (var i = 1; i <= n; i++) cuts.push(a + (b - a) * i / n); }
-    var coarse = 0.08, fine = Math.min(coarse, 0.6 * w);
+    var coarse = Math.max(0.08, 0.5 * w), fine = Math.min(coarse, 0.6 * w);   // à haute T, l'intégrande ne varie que sur l'échelle w
     // près de y = 0, 1/E varie sur l'échelle d : subdivisions géométriques (indispensable quand d est petit)
     var start = 0;
     if (d < coarse) { for (var g = d / 8; g < Math.min(coarse, lo || coarse); g *= 2) cuts.push(g); start = cuts[cuts.length - 1]; }
@@ -152,7 +152,7 @@
     return t;
   }
 
-  var VMIN = 0.01, VMAX = 1, NV = 140, current = null;
+  var VMIN = 0.01, VMAX = 1, NV = 140, current = null, REF = null;
 
   function compute(T, nv) {
     var S = [], vc = null;
@@ -173,6 +173,19 @@
       break;
     }
     if (S[0].d === 0) vc = 0;
+    // raffinement : points ajoutés là où le gap varie vite (près de V_c), pour un tracé sans brisures
+    for (var pass = 0; pass < 4; pass++) {
+      var out = [S[0]], added = 0;
+      for (var q = 1; q < S.length; q++) {
+        var a = S[q - 1], c = S[q];
+        if (c.d > 0 && a.d > 0 && Math.abs(c.d - a.d) > 0.025) {
+          var vm = 0.5 * (a.V + c.V), dm = P.gap(T, vm);
+          if (dm > 0) { out.push({ V: vm, d: dm, y: P.yosida(dm, T, vm) }); added++; }
+        }
+        out.push(c);
+      }
+      S = out; if (!added) break;
+    }
     return { S: S, vc: vc };
   }
 
@@ -181,6 +194,7 @@
     tOut.textContent = Tshow.toFixed(2);
     var res = compute(T, quick ? 45 : NV), S = res.S;
     S = [{ V: 0, d: S[0].d, y: S[0].y }].concat(S);     // V = 0 : valeur à V = 0.01
+    if (!REF) { var r0 = compute(0.01, NV).S; REF = [{ V: 0, d: r0[0].d, y: r0[0].y }].concat(r0); }   // référence T = 0
     var W = Math.max(280, Math.round(svg.getBoundingClientRect().width || 640)), small = W < 520;
     var M = { l: 64, r: 14, t: 20, b: 46 }, gap = 14;
     var xr = [0, VMAX];
@@ -209,9 +223,18 @@
       svg.appendChild(el('line', { x1: M.l, x2: W - M.r, y1: P_.top + P_.h, y2: P_.top + P_.h, class: 'axis' }));
       var cy = P_.top + P_.h / 2, yl = label(18, cy, P_.ylab, 'label', 'middle');
       yl.setAttribute('transform', 'rotate(-90 18 ' + cy + ')'); svg.appendChild(yl);
+      if (Tshow > 0) {
+        var dr = REF.map(function (s, i) { return (i ? 'L' : 'M') + sx(s.V).toFixed(1) + ' ' + P_.sy(s[P_.k]).toFixed(1); }).join(' ');
+        svg.appendChild(el('path', { d: dr, class: 'curve ref' }));
+      }
       var d = S.map(function (s, i) { return (i ? 'L' : 'M') + sx(s.V).toFixed(1) + ' ' + P_.sy(s[P_.k]).toFixed(1); }).join(' ');
       svg.appendChild(el('path', { d: d, class: 'curve ' + P_.cls }));
     });
+    if (Tshow > 0) {
+      var ly = panels[0].top + panels[0].h - 14, lx = M.l + 12;
+      svg.appendChild(el('line', { x1: lx, x2: lx + 26, y1: ly - 4, y2: ly - 4, class: 'curve ref' }));
+      svg.appendChild(el('text', { x: lx + 32, y: ly, class: 'tick' }, 'zero temperature'));
+    }
     minorTicks(xt, xr[0], xr[1]).forEach(function (t) { svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: plotBottom, y2: plotBottom + 3, class: 'axis minor' })); });
     xt.forEach(function (t) {
       svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: plotBottom, y2: plotBottom + 5, class: 'axis' }));
