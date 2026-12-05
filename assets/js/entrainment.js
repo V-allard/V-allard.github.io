@@ -55,6 +55,7 @@
     SLy4:   { tab: 'SLy4', src: 'sly4', sk: [486.82, -546.39, -0.344, -1.0, 0, 0, 1, 0, 0, 1] },
     LNS:    { tab: 'LNS', src: 'lns', sk: [266.735, -337.135, 0.65845, -0.95382, 0, 0, 1, 0, 0, 1] },
     UNEDF0: { tab: 'UNEDF0', src: 'unedf0', sk: [277.50021224, 608.430905590, -1.77784395, -1.67699035, 0, 0, 1, 0, 0, 1] },
+    'Skχm*': { tab: 'Skχm*', src: 'skchim', sk: [433.189, 274.553, -1.088968, -1.822404, 0, 0, 1, 0, 0, 1] },
     UNEDF1: { tab: 'UNEDF1', src: 'unedf1', sk: [239.40081204, 1575.11954190, -5.07723238, -1.36650561, 0, 0, 1, 0, 0, 1] }
   };
   var BETA = {};
@@ -74,7 +75,8 @@
     unedf0: '<a href="https://doi.org/10.1103/PhysRevC.82.024313">Kortelainen et al., PRC 82, 024313 (2010)</a>',
     unedf1: '<a href="https://doi.org/10.1103/PhysRevC.85.024304">Kortelainen et al., PRC 85, 024304 (2012)</a>',
     gcp13b: '<a href="https://doi.org/10.1103/PhysRevC.88.061302">Goriely et al., PRC 88, 061302(R) (2013)</a>',
-    gcp16: '<a href="https://doi.org/10.1103/PhysRevC.93.034337">Goriely et al., PRC 93, 034337 (2016)</a>'
+    gcp16: '<a href="https://doi.org/10.1103/PhysRevC.93.034337">Goriely et al., PRC 93, 034337 (2016)</a>',
+    skchim: '<a href="https://doi.org/10.1016/j.physletb.2017.12.012">Zhang et al., Phys. Lett. B 777, 73 (2018)</a>'
   };
   function fracFit(q, n) {
     var y = (q[0] + q[1] * n + q[2] * Math.pow(n, 4)) / (1 + q[3] * Math.pow(n, 1.5) + q[4] * Math.pow(n, 4)) * Math.exp(-q[5] * Math.pow(n, 5));
@@ -199,7 +201,8 @@
     xt.forEach(function (t) { panels.forEach(function (P) { svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: P.top, y2: P.top + P.h, class: 'grid' })); }); });
     panels.forEach(function (P) {
       P.sy = function (v) { return P.top + P.h - (v - P.yr[0]) / (P.yr[1] - P.yr[0]) * P.h; };
-      var yt = niceTicks(P.yr[0], P.yr[1], Math.max(3, Math.floor(P.h / 42)));
+      var want = Math.max(3, Math.floor(P.h / 42)), yt = niceTicks(P.yr[0], P.yr[1], want);
+      for (var k = 0; yt.length < 3 && k < 6; k++) yt = niceTicks(P.yr[0], P.yr[1], ++want);   // au moins 3 chiffres par panneau
       minorTicks(yt, P.yr[0], P.yr[1]).forEach(function (t) {
         svg.appendChild(el('line', { x1: M.l - 3, x2: M.l, y1: P.sy(t), y2: P.sy(t), class: 'axis minor' }));
       });
