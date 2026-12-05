@@ -1,5 +1,5 @@
 """Composition of cold npe(mu) matter in beta equilibrium for Skyrme functionals
-without an analytical fit of the proton fraction (SLy4, LNS, UNEDF0, UNEDF1, BSk27*, BSk30-32).
+without an analytical fit of the proton fraction (SLy4, LNS, UNEDF0, UNEDF1, Skχm*, BSk27*, BSk30-32).
 
 Port of the Mathematica notebook "Script EoS_Entrainement (Mai 2023)" by V. Allard:
 - nucleons: Skyrme energy per nucleon e(n, eta), including the density-dependent t4, t5 terms;
@@ -37,6 +37,11 @@ FUNCTIONALS = {
     # Kortelainen et al., Phys. Rev. C 85, 024304 (2012)
     "UNEDF1": dict(t0=-2078.32802326, t1=239.40081204, t2=1575.11954190, t3=14263.64624708, alpha=0.27001801,
                    x0=0.05375692, x1=-5.07723238, x2=-1.36650561, x3=-0.16249117, ncc=None),
+    # Zhang, Lim, Holt & Ko, Phys. Lett. B 777, 73 (2018), Table I.
+    # (Valentin's older scripts had t2 = -274.553 and x0 = 0.0327488: typos; the published values
+    #  below reproduce n0 = 0.1651, E/A = -16.07, K = 230.4, J = 30.94, L = 45.6, m*s = 0.750, m*v = 0.694.)
+    "Skχm*": dict(t0=-2260.7, t1=433.189, t2=274.553, t3=12984.4, alpha=0.198029,
+                  x0=0.327488, x1=-1.088968, x2=-1.822404, x3=0.442900, ncc=None),
     # Goriely, Chamel & Pearson, Phys. Rev. C 88, 061302(R) (2013)
     "BSk27*": dict(t0=-0.1837060862743065e4, t1=0.3761855572206445e3, t2=-0.6030802735033030e2, t3=0.1152167192513125e5,
                    alpha=0.3, x0=0.4600673711852425, x1=-0.3858531133024580, x2=0.1259817672899405e1,
