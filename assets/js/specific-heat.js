@@ -102,7 +102,7 @@
     return 10 * p;
   }
   function fmt(t) { return Math.abs(t) < 1e-12 ? '0' : (+t.toPrecision(4)).toString(); }
-  function num(x) { return x === 0 ? '0' : x < 1e-3 ? x.toExponential(2).replace('e', '×10^').replace(/\^(-?\d+)/, function (_, e) { return '<sup>' + e + '</sup>'; }) : x.toFixed(4); }
+  function num(x) { return x == null ? '—' : x === 0 ? '0' : x < 1e-3 ? x.toExponential(2).replace('e', '×10^').replace(/\^(-?\d+)/, function (_, e) { return '<sup>' + e + '</sup>'; }) : x.toFixed(4); }
   function el(name, attrs, text) {
     var e = document.createElementNS('http://www.w3.org/2000/svg', name);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
@@ -185,6 +185,8 @@
     svg.addEventListener('pointermove', show);
     svg.addEventListener('pointerdown', show);
     svg.addEventListener('pointerleave', function (e) { var c = get(); if (e.pointerType === 'mouse' && c) { c.cur.setAttribute('visibility', 'hidden'); tip.hidden = true; } });
+    // au toucher : la bulle se ferme quand on touche ailleurs sur la page
+    document.addEventListener('pointerdown', function (e) { var c = get(); if (c && e.pointerType !== 'mouse' && !svg.contains(e.target)) { c.cur.setAttribute('visibility', 'hidden'); tip.hidden = true; } });
   }
   function slider(input, onQuick, onFull, svg) {
     var pending = false;
