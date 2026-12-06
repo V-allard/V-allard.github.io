@@ -293,6 +293,8 @@
   svg.addEventListener('pointermove', show);
   svg.addEventListener('pointerdown', show);
   svg.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
+  // au toucher : la bulle se ferme quand on touche ailleurs sur la page
+  document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' && !svg.contains(e.target)) hide(); });
   var lastW = 0;
   if (window.ResizeObserver) new ResizeObserver(function () { var w = Math.round(svg.getBoundingClientRect().width); if (w !== lastW) { lastW = w; draw(); } }).observe(svg.parentNode);
   Array.prototype.forEach.call(funIn, function (i) { i.addEventListener('change', draw); });
