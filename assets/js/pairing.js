@@ -288,6 +288,8 @@
   svg.addEventListener('pointermove', show);
   svg.addEventListener('pointerdown', show);
   svg.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && current) { current.cur.setAttribute('visibility', 'hidden'); tip.hidden = true; } });
+  // au toucher : la bulle se ferme quand on touche ailleurs sur la page
+  document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' && current && !svg.contains(e.target)) { current.cur.setAttribute('visibility', 'hidden'); tip.hidden = true; } });
   var pending = false;
   tIn.addEventListener('input', function () {
     tOut.textContent = (+tIn.value).toFixed(2);
