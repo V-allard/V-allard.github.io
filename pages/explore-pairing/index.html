@@ -1,14 +1,56 @@
 ---
 layout: default
-title: Interactive pairing gap with superflow
+title: Interactive nucleon superfluidity in neutron-star cores
 permalink: /explore/pairing/
 katex: true
-description: "Interactive plot of the 1S0 pairing gap and of the generalised Yosida function of a nucleon superfluid carrying a flow, from Allard & Chamel, Universe 7, 470 (2021)."
+description: "Interactive plots of the critical temperature and velocity of the neutron and proton superfluids across neutron-star cores (BSk24, BSk31), and of the 1S0 pairing gap and of the generalised Yosida function of a nucleon superfluid carrying a flow, from Allard & Chamel, Universe 7, 470 (2021)."
 ---
 
-<h1>Pairing gap of a flowing superfluid</h1>
+<h1>Nucleon superfluidity in neutron-star cores</h1>
 
-<p>Neutrons and protons in neutron-star cores pair into Cooper pairs, which makes them superfluid. When the superfluid flows with respect to the normal component (the thermal excitations), the flow weakens the pairing: the <strong>pairing gap</strong> Δ<sub>q</sub> shrinks, and the fraction of nucleons that no longer follows the superflow grows. That fraction is measured by the function 𝒴<sub>q</sub>, which generalises the Yosida function of BCS theory. Above the Landau velocity, the superfluid can stay alive with a reduced gap but without any energy gap in its excitation spectrum: this is <strong>gapless superfluidity</strong>. Move the temperature slider to see how both quantities depend on the flow.</p>
+<p>Neutrons and protons in neutron-star cores pair into Cooper pairs, which makes them superfluid. This pairing survives only below a <strong>critical temperature</strong> T<sub>cq</sub> (q = n for neutrons, p for protons), and only as long as the superfluid does not flow too fast with respect to the normal component (the thermal excitations): beyond a <strong>critical velocity</strong>, the flow breaks the pairs. The first two plots show how both thresholds vary across the outer core; the third one shows what happens to the pairing gap below them.</p>
+
+<h2>Critical temperature and critical velocity across the core</h2>
+<p>For a given nuclear energy-density functional, the composition of beta-equilibrated matter fixes the densities of neutrons and protons at each baryon density n<sub>b</sub>, from the crust–core transition n<sub>cc</sub> up to 1.3 times the saturation density n<sub>0</sub> = 0.16 fm⁻³. The critical temperature T<sub>cq</sub> is the temperature at which the gap of species q closes without flow; the critical velocity V<sub>cq</sub><sup>(0)</sup> is the flow velocity that destroys superfluidity at zero temperature. Choose the functional, and switch to a logarithmic scale to follow the thresholds where they become small.</p>
+
+<div id="core-app" class="app">
+  <div class="controls">
+    <fieldset class="choice">
+      <legend>Nuclear energy-density functional</legend>
+      <div class="opts">
+        <label><input type="radio" name="core-fn" value="BSk24" checked> BSk24</label>
+        <label><input type="radio" name="core-fn" value="BSk31"> BSk31</label>
+      </div>
+    </fieldset>
+    <fieldset class="units">
+      <legend>Scale</legend>
+      <label><input type="radio" name="core-scale" value="linear" checked> linear</label>
+      <label><input type="radio" name="core-scale" value="log"> logarithmic</label>
+    </fieldset>
+    <fieldset class="units">
+      <legend>Velocity in units of</legend>
+      <label><input type="radio" name="core-vunit" value="c" checked> c</label>
+      <label><input type="radio" name="core-vunit" value="vf"> Fermi velocity V<sub>Fq</sub></label>
+    </fieldset>
+  </div>
+  <div class="figure-wrap">
+    <svg id="core-tc" class="figure figure-tc" role="img" aria-label="Critical temperatures of the neutron and proton superfluids as functions of the baryon density"></svg>
+    <div class="tip tip-tc" hidden></div>
+  </div>
+  <div class="figure-wrap figure-gap">
+    <svg id="core-vc" class="figure figure-vc" role="img" aria-label="Zero-temperature critical velocities of the neutron and proton superfluids as functions of the baryon density"></svg>
+    <div class="tip tip-vc" hidden></div>
+  </div>
+  <p class="hint">Hover over a plot (or tap it) to read the values at a given density.</p>
+  <p class="readout" aria-live="polite"></p>
+  <script type="application/json" id="pairing-core-data">{{ site.data.pairing_core | jsonify }}</script>
+</div>
+
+<p>These curves are computed with V. Allard's code for superfluid neutron-star cores. At each density, the zero-temperature gap equation is solved together with the equation fixing the number of particles (so that the chemical potential is determined self-consistently), with the energy cutoff and the reference gaps that come with each functional; the critical temperature follows from the gap equation at finite temperature in the limit where the gap closes, and the critical velocity from the condition that the gap vanishes under flow at zero temperature. As checks, T<sub>cq</sub>/Δ<sub>q</sub> stays close to the BCS value e<sup>γ</sup>/π ≈ 0.567 (0.568–0.570, the difference coming from the self-consistent chemical potential), and V<sub>cq</sub><sup>(0)</sup> is e/2 ≈ 1.36 times the Landau velocity, as expected. BSk31 includes self-energy effects in the pairing and uses a lower cutoff (6.5 MeV instead of 16 MeV), which makes its gaps, and therefore both thresholds, much smaller; its crust–core density is the estimate used on the <a href="/explore/">entrainment page</a>.</p>
+
+<h2>Pairing gap of a flowing superfluid</h2>
+
+<p>When the superfluid flows with respect to the normal component, the flow weakens the pairing: the <strong>pairing gap</strong> Δ<sub>q</sub> shrinks, and the fraction of nucleons that no longer follows the superflow grows. That fraction is measured by the function 𝒴<sub>q</sub>, which generalises the Yosida function of BCS theory. Above the Landau velocity, the superfluid can stay alive with a reduced gap but without any energy gap in its excitation spectrum: this is <strong>gapless superfluidity</strong>. Move the temperature slider to see how both quantities depend on the flow, in units of the two thresholds above.</p>
 
 <div id="pairing-app" class="app">
   <div class="controls">
@@ -40,4 +82,5 @@ description: "Interactive plot of the 1S0 pairing gap and of the generalised Yos
 
 <p class="note">Source: V. Allard and N. Chamel, <em><sup>1</sup>S<sub>0</sub> pairing gaps, chemical potentials and entrainment matrix in superfluid neutron-star cores for the Brussels–Montreal functionals</em>, Universe 7, 470 (2021), Eqs. (66)–(68) (<a href="https://doi.org/10.3390/universe7120470">DOI</a>, <a href="https://arxiv.org/abs/2203.08778">arXiv</a>).</p>
 
+<script src="/assets/js/pairing-core.js?v={{ site.time | date: '%s' }}" defer></script>
 <script src="/assets/js/pairing.js?v={{ site.time | date: '%s' }}" defer></script>
