@@ -433,6 +433,9 @@ a.zoom:focus-visible { outline: none; }
 .app .c-pp { stroke: #e0a03c; fill: #c9852a; }
 .app .c-np { stroke: var(--muted); fill: var(--muted); }
 .app .c-eta { stroke: var(--link); fill: var(--link); }
+.app .curve.landau { stroke-dasharray: 7 5; stroke-linecap: butt; }
+.app .legend-bg { fill: var(--paper); opacity: 0.9; }
+.app .curve.key { stroke: var(--muted); }
 .app .mark { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 4; }
 .app path.curve { fill: none; }
 .app .mark-label { fill: var(--muted); font-size: 11px; font-family: var(--sans); }
