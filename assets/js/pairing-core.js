@@ -66,7 +66,7 @@
       var M = { l: 70, r: 14, t: 20, b: 46 }, h = small ? 230 : 290, H = M.t + h + M.b;
       var xr = [spec.n[0], spec.n[spec.n.length - 1]], log = spec.log;
       var sx = function (x) { return M.l + (x - xr[0]) / (xr[1] - xr[0]) * (W - M.l - M.r); };
-      var all = spec.series[0].y.concat(spec.series[1].y), ymax = Math.max.apply(null, all), yr, sy, yt, ylab;
+      var all = [].concat.apply([], spec.series.map(function (s) { return s.y; })), ymax = Math.max.apply(null, all), yr, sy, yt, ylab;
       if (log) {
         var pos = all.filter(function (v) { return v > 0; });
         var e1 = Math.ceil(Math.log10(ymax) - 1e-9), e0 = Math.max(Math.floor(Math.log10(Math.min.apply(null, pos))), e1 - 4);
@@ -122,7 +122,7 @@
           if (!log && v === 0 && s.end && pen && spec.n[i - 1] < s.end) d += 'L' + sx(s.end).toFixed(1) + ' ' + sy(0).toFixed(1);
           d += (pen ? 'L' : 'M') + sx(spec.n[i]).toFixed(1) + ' ' + sy(v).toFixed(1); pen = true;
         }
-        g.appendChild(el('path', { d: d, class: 'curve ' + s.cls }));
+        g.appendChild(el('path', { d: d, class: 'curve ' + s.cls + (s.dash ? ' landau' : '') }));
       });
       svg.appendChild(g);
       minorTicks(xt, xr[0], xr[1]).forEach(function (t) { svg.appendChild(el('line', { x1: sx(t), x2: sx(t), y1: M.t + h, y2: M.t + h + 3, class: 'axis minor' })); });
@@ -136,10 +136,13 @@
       }
       svg.appendChild(label((M.l + W - M.r) / 2, H - 8, [['baryon density n', ''], ['b', 'sub'], [' (fm⁻³)', '']], 'label', 'middle'));
       // légende en haut à droite
-      var lx = W - M.r - (small ? 92 : 104), ly = M.t + 16;
-      spec.series.forEach(function (s, i) {
-        svg.appendChild(el('line', { x1: lx, x2: lx + 22, y1: ly + i * 18 - 4, y2: ly + i * 18 - 4, class: 'curve ' + s.cls }));
-        svg.appendChild(el('text', { x: lx + 28, y: ly + i * 18, class: 'tick' }, s.name));
+      var leg = spec.legend || spec.series.map(function (s) { return { cls: s.cls, text: [[s.name, '']] }; });
+      var lw = small ? 92 : 104; leg.forEach(function (e) { if (e.w) lw = Math.max(lw, small ? e.w - 8 : e.w); });
+      var lx = W - M.r - lw, ly = M.t + 16;
+      svg.appendChild(el('rect', { x: lx - 6, y: ly - 14, width: lw + 4, height: leg.length * 18 + 6, rx: 3, class: 'legend-bg' }));
+      leg.forEach(function (e, i) {
+        svg.appendChild(el('line', { x1: lx, x2: lx + 22, y1: ly + i * 18 - 4, y2: ly + i * 18 - 4, class: 'curve ' + e.cls + (e.dash ? ' landau' : '') }));
+        svg.appendChild(label(lx + 28, ly + i * 18, e.text, 'tick', 'start'));
       });
       // curseur de lecture
       var cur = el('g', { class: 'cursor', visibility: 'hidden' });
@@ -188,19 +191,20 @@
   function draw() {
     var name = checked(fnIn, 'BSk24'), d = DATA[name], log = checked(scaleIn, 'linear') === 'log', vunit = checked(unitIn, 'c');
     var n = d.n.Tc.map(function (_, i) { return d.ncc + d.dn * i; });
-    var series = function (key, scale) {
-      return [{ name: 'neutrons', cls: 'c-nn', end: d.n.n_end, y: d.n[key].map(function (v, i) { return scale(v, i, 'n'); }) },
-              { name: 'protons', cls: 'c-pp', end: d.p.n_end, y: d.p[key].map(function (v, i) { return scale(v, i, 'p'); }) }];
+    var series = function (key, scale, suffix, dash) {
+      return [{ name: 'neutrons' + (suffix || ''), cls: 'c-nn', dash: dash, end: d.n.n_end, y: d.n[key].map(function (v, i) { return scale(v, i, 'n'); }) },
+              { name: 'protons' + (suffix || ''), cls: 'c-pp', dash: dash, end: d.p.n_end, y: d.p[key].map(function (v, i) { return scale(v, i, 'p'); }) }];
     };
     figTc.draw({ n: n, log: log, series: series('Tc', function (v) { return v; }),
       ylab: [['critical temperature T', ''], ['cq', 'sub'], [' (MeV)', '']], ylabShort: [['T', ''], ['cq', 'sub'], [' (MeV)', '']],
       fmtv: function (v) { return sci(v, 'MeV') + ' (' + sci(v * MEV_TO_K, 'K') + ')'; } });
-    var vc = vunit === 'c'
-      ? series('Vc', function (v) { return v * 1e3; })
-      : series('Vc', function (v, i, q) { var vf = d[q].VF[i]; return vf > 0 ? v / vf : 0; });
+    var vscale = vunit === 'c' ? function (v) { return v * 1e3; } : function (v, i, q) { var vf = d[q].VF[i]; return vf > 0 ? v / vf : 0; };
+    var vc = series('Vc', vscale, ', V<sub>cq</sub><sup>(0)</sup>').concat(series('VL', vscale, ', V<sub>Lq</sub>', true));
     figVc.draw({ n: n, log: log, series: vc,
-      ylab: vunit === 'c' ? [['critical velocity V', ''], ['cq', 'sub'], ['(0)', 'sup'], [' (10⁻³ c)', '']] : [['critical velocity V', ''], ['cq', 'sub'], ['(0)', 'sup'], [' / V', ''], ['Fq', 'sub']],
-      ylabShort: vunit === 'c' ? [['V', ''], ['cq', 'sub'], ['(0)', 'sup'], [' (10⁻³ c)', '']] : [['V', ''], ['cq', 'sub'], ['(0)', 'sup'], [' / V', ''], ['Fq', 'sub']],
+      legend: [{ cls: 'c-nn', text: [['neutrons', '']] }, { cls: 'c-pp', text: [['protons', '']] },
+               { cls: 'key', text: [['critical V', ''], ['cq', 'sub'], ['(0)', 'sup']], w: 132 }, { cls: 'key', dash: true, text: [['Landau V', ''], ['Lq', 'sub']], w: 132 }],
+      ylab: vunit === 'c' ? [['velocity V (10⁻³ c)', '']] : [['velocity V / V', ''], ['Fq', 'sub']],
+      ylabShort: vunit === 'c' ? [['V (10⁻³ c)', '']] : [['V / V', ''], ['Fq', 'sub']],
       fmtv: vunit === 'c' ? function (v) { return sci(v, '× 10⁻³ c') + ' (' + sci(v * 1e-3 * 299792.458, 'km/s') + ')'; } : function (v) { return sci(v); } });
 
     // ligne de lecture

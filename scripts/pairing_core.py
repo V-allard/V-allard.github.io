@@ -31,6 +31,29 @@ warnings.filterwarnings("ignore")
 import functionals as F  # noqa: E402
 from beta_equilibrium import BetaEquilibrium  # noqa: E402
 from eos_builder import EOSBuilder  # noqa: E402
+import pairing as P  # noqa: E402
+
+
+# Patch (7 Dec 2026): Pairing.Vc_Equation calls split_integral without Delta, so the window
+# |x - mu| < 1e-6 E_F around the Fermi surface is left out whatever the gap. When
+# Delta/E_F <~ 1e-5 this window carries a large part of the integral and V_c^(0) comes out
+# too large (up to 6 V_L instead of e/2 V_L). Here the integral is split at |x - mu| = 0.01 Delta,
+# as in the gap equation, and the window is added analytically (sqrt(x) ~ sqrt(mu) across it):
+# 2 sqrt(mu) asinh(eps/Delta). V_c^(0)/V_L is then e/2 everywhere.
+def _vc_equation(self, Vc_Vf, Delta_Ef, Mu_Ef, Cutoff_Ef):
+    if Vc_Vf <= 0 or Vc_Vf >= 1:
+        return np.inf
+    I0 = self.split_integral(lambda x: np.sqrt(x / ((x - Mu_Ef) ** 2 + Delta_Ef ** 2)), Mu_Ef, Cutoff_Ef, Delta_Ef)
+    eps = max(1e-8, 1e-2 * Delta_Ef)                 # window left out by split_integral
+    I0 += 2 * np.sqrt(Mu_Ef) * np.arcsinh(eps / Delta_Ef)
+    term1 = np.sqrt((1 - Vc_Vf) / (1 + Vc_Vf))
+    term2 = np.sqrt((1 - Vc_Vf ** 2) / (1 + Cutoff_Ef - Vc_Vf ** 2))
+    atanh_terms = 2 * np.sqrt(1 - Vc_Vf ** 2) * (2 * self.atanh_reg(term1) - self.atanh_reg(term2))
+    return I0 + 2 * (1 - np.sqrt(1 + Cutoff_Ef - Vc_Vf ** 2)) - atanh_terms
+
+
+_cls = next(v for v in vars(P).values() if isinstance(v, type) and hasattr(v, "Vc_Equation"))
+_cls.Vc_Equation = _vc_equation
 
 # BSk31 is not in superfluid-NScore's functionals.py: parameters from Goriely, Chamel & Pearson,
 # Phys. Rev. C 93, 034337 (2016), as given by V. Allard (self-energy in the pairing, cutoff 6.5 MeV).
@@ -57,6 +80,7 @@ def run(name):
         tc = (t[f"Tc{q}_TF{q}"]).to_numpy()            # MeV (the column name is historical)
         vf = t[f"VF{q}"].to_numpy()                      # Fermi velocity, units of c
         vc = t[f"Vc{q}_VF{q}"].to_numpy() * vf           # V_cq^(0), units of c
+        vl = t[f"VL{q}_VF{q}"].to_numpy() * vf           # exact Landau velocity min_p E_p/p, units of c
         gap = (t[f"Gap_EF{q}"] * t[f"EF{q}"]).to_numpy()  # MeV
         # density where the superfluid disappears inside the range (bisection on the gap)
         n_end = None
@@ -74,7 +98,7 @@ def run(name):
                     hi = mid
             n_end = round(0.5 * (lo + hi), 6)
         r = lambda a: [float(f"{x:.6g}") for x in a]
-        return {"Tc": r(tc), "Vc": r(vc), "VF": r(vf), "gap": r(gap), "n_end": n_end}
+        return {"Tc": r(tc), "Vc": r(vc), "VL": r(vl), "VF": r(vf), "gap": r(gap), "n_end": n_end}
 
     return {"ncc": f.ncc, "ncc_est": name in NCC_ESTIMATED, "n_max": N_MAX, "dn": (N_MAX - f.ncc) / (N_GRID - 1),
             "self_energy": bool(f.self_energy), "cutoff": f.cutoff, "n": species("n"), "p": species("p")}
